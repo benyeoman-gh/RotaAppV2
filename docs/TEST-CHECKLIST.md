@@ -23,6 +23,7 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 
 - [x] Run `pnpm --filter @workspace/db run push` against the development database.
 - [x] Run `pnpm --filter @workspace/api-server run seed` against the development database.
+- [x] Sign in as Administrator through the Replit browser preview.
 - [ ] Sign in to all 12 test accounts using Expo Go.
 - [ ] Staff accounts see Home, My Shifts, Rota, Requests, Insights, and Profile; they do not see Admin.
 - [ ] Supervisor and Manager accounts see the same non-admin navigation; Manager also has the Staff role.

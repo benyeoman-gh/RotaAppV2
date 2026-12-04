@@ -4,7 +4,7 @@
 
 - Status: implementation complete; Expo Go acceptance check pending.
 - Deliver the authenticated mobile shell, data-driven roles, staff profile, areas, opening hours, settings, test seed, and activity log.
-- API behavior, database setup, production seed guard, and the public login screen are verified. The seeded admin credentials and browser CORS preflight pass against the Replit API; the app's failed sign-in still needs the client platform and exact error to isolate. Physical-device acceptance remains pending.
+- API behavior, database setup, production seed guard, and administrator sign-in in the Replit browser preview are verified. Physical-device sign-in and role-specific screens in Expo Go still need acceptance testing.
 - Acceptance: see the six “DONE WHEN” cases in `docs/SPEC.md`.
 
 ## Phases 2–12
