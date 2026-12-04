@@ -10,6 +10,7 @@
 - Use administrator-created email/password accounts with server-side password hashing. Replit Auth uses individual Replit identities and does not fit the required seeded club accounts.
 - Issue opaque session tokens, store only token hashes in PostgreSQL, and store the mobile token in Expo SecureStore. Public sign-up is not provided.
 - The development seed command refuses to run when `NODE_ENV=production`. Re-running it resets only the seeded accounts' known test passwords and active status; profile and app settings are preserved.
+- The Expo development client uses `REPLIT_DEV_DOMAIN` as the API base; `REPLIT_EXPO_DEV_DOMAIN` remains the Metro/Expo host.
 
 ## Permissions and personal data
 

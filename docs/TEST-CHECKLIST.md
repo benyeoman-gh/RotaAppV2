@@ -23,6 +23,7 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 
 - [x] Run `pnpm --filter @workspace/db run push` against the development database.
 - [x] Run `pnpm --filter @workspace/api-server run seed` against the development database.
+- [x] Sign in as Administrator through the Replit browser preview.
 - [ ] Sign in to all 12 test accounts using Expo Go.
 - [ ] Staff accounts see Home, My Shifts, Rota, Requests, Insights, and Profile; they do not see Admin.
 - [ ] Supervisor and Manager accounts see the same non-admin navigation; Manager also has the Staff role.
@@ -39,6 +40,7 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 
 - [x] Health endpoint responds successfully.
 - [x] Administrator and Staff credentials sign in; `/auth/me` returns their permission sets.
+- [x] Admin login succeeds by direct request through the Replit development API domain; browser CORS preflight allows the login request headers.
 - [x] Staff can read their own profile but receives 403 for another person's profile.
 - [x] A Staff request to change contracted hours is rejected.
 - [x] An Administrator can save and restore a setting and a role permission.
