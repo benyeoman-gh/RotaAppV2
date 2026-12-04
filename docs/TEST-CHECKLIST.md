@@ -39,6 +39,7 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 
 - [x] Health endpoint responds successfully.
 - [x] Administrator and Staff credentials sign in; `/auth/me` returns their permission sets.
+- [x] Admin login succeeds by direct request through the Replit development API domain; browser CORS preflight allows the login request headers.
 - [x] Staff can read their own profile but receives 403 for another person's profile.
 - [x] A Staff request to change contracted hours is rejected.
 - [x] An Administrator can save and restore a setting and a role permission.
