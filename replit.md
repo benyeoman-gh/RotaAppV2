@@ -52,7 +52,7 @@ Phase 1 includes sign-in, permission-based navigation, a basic staff profile, an
 
 ## Gotchas
 
-- Read `docs/SPEC.md` before every task.
+- Read `docs/SPEC.md` before every task; requirement IDs such as `OPEN-04` refer to it.
 - Run API code generation after every OpenAPI contract change.
 - Apply schema changes to the development database with `pnpm --filter @workspace/db run push`; never add startup-time DDL.
 - Do not run the test-data seed command against production.

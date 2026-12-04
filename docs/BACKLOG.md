@@ -2,8 +2,9 @@
 
 ## Phase 1 — Foundations
 
-- Status: in progress.
+- Status: implementation complete; Expo Go acceptance check pending.
 - Deliver the authenticated mobile shell, data-driven roles, staff profile, areas, opening hours, settings, test seed, and activity log.
+- API behavior, database setup, production seed guard, and the public login screen are verified. The user still needs to verify sign-in and role-specific screens in Expo Go.
 - Acceptance: see the six “DONE WHEN” cases in `docs/SPEC.md`.
 
 ## Phases 2–12

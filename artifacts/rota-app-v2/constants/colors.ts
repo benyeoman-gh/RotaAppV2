@@ -33,7 +33,7 @@ const colors = {
     border: '#d4ddd5',
     input: '#b9c9c0',
     surfaceWarm: '#f1e9dc',
-    highlight: '#b17a43',
+    highlight: '#84572f',
   },
 
   // Border radius (in px). Sync from the sibling web artifact's --radius
