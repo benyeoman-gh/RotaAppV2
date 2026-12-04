@@ -1,0 +1,780 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Phase 1 foundations API for Rota app V2
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Email and password authentication
+  - name: profile
+    description: Staff profile operations
+  - name: administration
+    description: Roles, areas, opening hours, and club settings
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Sign in with an administrator-created account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionGrant"
+        "401":
+          description: Invalid email or password
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [auth]
+      summary: Return the signed-in user's roles and permissions
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CurrentUser"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: End the current session
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Session ended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LogoutResult"
+  /profile:
+    get:
+      operationId: getMyProfile
+      tags: [profile]
+      summary: Get the signed-in user's own profile
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Own profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+  /profile/{userId}:
+    get:
+      operationId: getStaffProfile
+      tags: [profile]
+      summary: Get a profile, requiring permission to see another person's address
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Requested staff profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "403":
+          description: Viewing another person's profile requires view_addresses
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Profile not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateStaffProfile
+      tags: [profile]
+      summary: Edit permitted contact fields on the signed-in user's profile
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileUpdate"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "400":
+          description: Invalid or non-editable fields supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: A user may only edit their own contact details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/users:
+    get:
+      operationId: listUsersAndRoles
+      tags: [administration]
+      summary: List seeded users and their roles
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Users and role assignments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserRoleSummary"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/users/{userId}/roles:
+    put:
+      operationId: setUserRoles
+      tags: [administration]
+      summary: Replace a user's role assignments
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserRolesInput"
+      responses:
+        "200":
+          description: Updated user role assignments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRoleSummary"
+        "400":
+          description: Invalid roles supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/roles:
+    get:
+      operationId: listRolesAndPermissions
+      tags: [administration]
+      summary: List roles and the permission catalogue
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Roles and permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RolesPermissionsResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/roles/{roleId}/permissions:
+    put:
+      operationId: setRolePermissions
+      tags: [administration]
+      summary: Replace a role's permissions
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: roleId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RolePermissionsInput"
+      responses:
+        "200":
+          description: Updated role permissions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleWithPermissions"
+        "400":
+          description: Invalid permission IDs supplied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Role not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/areas:
+    get:
+      operationId: listAreas
+      tags: [administration]
+      summary: List active and retired club areas
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Area"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createArea
+      tags: [administration]
+      summary: Add a club area
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AreaInput"
+      responses:
+        "201":
+          description: Area created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Area"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/areas/{areaId}:
+    patch:
+      operationId: updateArea
+      tags: [administration]
+      summary: Rename or retire an area
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: areaId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AreaUpdate"
+      responses:
+        "200":
+          description: Updated area
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Area"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Area not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/opening-hours:
+    get:
+      operationId: listOpeningHours
+      tags: [administration]
+      summary: List opening hours for every area and weekday
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Opening hours
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpeningHours"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/opening-hours/{hoursId}:
+    put:
+      operationId: updateOpeningHours
+      tags: [administration]
+      summary: Update one area's hours for a weekday
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: hoursId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpeningHoursInput"
+      responses:
+        "200":
+          description: Updated opening hours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpeningHours"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hours record not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/settings:
+    get:
+      operationId: getSettings
+      tags: [administration]
+      summary: Get the club rota settings
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Current settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateSettings
+      tags: [administration]
+      summary: Replace the editable club settings
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Settings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+        "400":
+          description: Invalid settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+      required: [email, password]
+    SessionGrant:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/CurrentUser"
+      required: [token, user]
+    LogoutResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+      required: [success]
+    CurrentUser:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        roles:
+          type: array
+          items:
+            type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      required: [id, email, fullName, roles, permissions]
+    StaffProfile:
+      type: object
+      properties:
+        userId:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        phone:
+          type: [string, "null"]
+        postcode:
+          type: string
+        address:
+          type: [string, "null"]
+        emergencyContactName:
+          type: [string, "null"]
+        emergencyContactPhone:
+          type: [string, "null"]
+        under18:
+          type: boolean
+        contractType:
+          type: string
+          enum: [contracted, casual]
+        contractedHoursPerWeek:
+          type: [number, "null"]
+        overtimeEntitled:
+          type: boolean
+      required:
+        - userId
+        - email
+        - fullName
+        - phone
+        - postcode
+        - address
+        - emergencyContactName
+        - emergencyContactPhone
+        - under18
+        - contractType
+        - contractedHoursPerWeek
+        - overtimeEntitled
+    ProfileUpdate:
+      type: object
+      properties:
+        phone:
+          type: [string, "null"]
+        postcode:
+          type: string
+          minLength: 1
+        address:
+          type: [string, "null"]
+        emergencyContactName:
+          type: [string, "null"]
+        emergencyContactPhone:
+          type: [string, "null"]
+      minProperties: 1
+    Permission:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+      required: [id, name, description]
+    RoleWithPermissions:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+      required: [id, name, permissions]
+    RolesPermissionsResponse:
+      type: object
+      properties:
+        roles:
+          type: array
+          items:
+            $ref: "#/components/schemas/RoleWithPermissions"
+        permissionCatalog:
+          type: array
+          items:
+            $ref: "#/components/schemas/Permission"
+      required: [roles, permissionCatalog]
+    UserRoleSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        roleIds:
+          type: array
+          items:
+            type: string
+        roleNames:
+          type: array
+          items:
+            type: string
+      required: [id, email, fullName, roleIds, roleNames]
+    UserRolesInput:
+      type: object
+      properties:
+        roleIds:
+          type: array
+          items:
+            type: string
+      required: [roleIds]
+    RolePermissionsInput:
+      type: object
+      properties:
+        permissionIds:
+          type: array
+          items:
+            type: string
+      required: [permissionIds]
+    Area:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        retired:
+          type: boolean
+      required: [id, name, retired]
+    AreaInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+      required: [name]
+    AreaUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        retired:
+          type: boolean
+      minProperties: 1
+    OpeningHours:
+      type: object
+      properties:
+        id:
+          type: string
+        areaId:
+          type: string
+        areaName:
+          type: string
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        dayName:
+          type: string
+        opensAt:
+          type: string
+        closesAt:
+          type: string
+        closed:
+          type: boolean
+      required: [id, areaId, areaName, weekday, dayName, opensAt, closesAt, closed]
+    OpeningHoursInput:
+      type: object
+      properties:
+        opensAt:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        closesAt:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        closed:
+          type: boolean
+      required: [opensAt, closesAt, closed]
+    Settings:
+      type: object
+      properties:
+        weeklyHoursCap:
+          type: number
+          minimum: 1
+        withdrawalNoticeHours:
+          type: integer
+          minimum: 0
+        autoSelectHours:
+          type: integer
+          minimum: 0
+        urgentShiftHours:
+          type: integer
+          minimum: 0
+        contractedFirstPriority:
+          type: boolean
+        contractedHoursPresets:
+          type: array
+          items:
+            type: number
+            minimum: 0
+        weekStarts:
+          type: string
+          enum: [Monday, Sunday]
+      required:
+        - weeklyHoursCap
+        - withdrawalNoticeHours
+        - autoSelectHours
+        - urgentShiftHours
+        - contractedFirstPriority
+        - contractedHoursPresets
+        - weekStarts
+
