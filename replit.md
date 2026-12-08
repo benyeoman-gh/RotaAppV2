@@ -41,7 +41,7 @@ Phase 1 foundations for Phyllis Court Club's staff rota app: secure accounts, st
 
 ## Product
 
-Phase 1 includes sign-in, permission-based navigation, a basic staff profile, and administrator controls for roles, permissions, areas, opening hours, and settings. Rota-building and shift workflows remain out of scope.
+Phase 1 includes sign-in, permission-based navigation, a basic staff profile, and administrator controls for roles, permissions, areas, opening hours, and settings. Phase 3A adds hourly coverage demand editing, a testable coverage engine, draft shift slots, and coverage results. Assignments, publishing, staff-facing rota workflows, and the other later phases remain out of scope.
 
 ## User preferences
 

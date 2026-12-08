@@ -28,11 +28,20 @@ import type {
   Area,
   AreaInput,
   AreaUpdate,
+  CopyCoverageDemand200,
+  CoverageArea,
+  CoverageDemandCopyInput,
+  CoverageDemandDay,
+  CoverageDemandUpdate,
+  CoverageWeek,
   CurrentUser,
+  DateOnly,
   ErrorResponse,
+  GetCoverageDemandParams,
   HealthStatus,
   LoginInput,
   LogoutResult,
+  ManualCoverageSlotInput,
   OpeningHours,
   OpeningHoursInput,
   ProfileUpdate,
@@ -42,6 +51,7 @@ import type {
   SessionGrant,
   Settings,
   StaffProfile,
+  UpdateCoverageSlotInput,
   UserRoleSummary,
   UserRolesInput
 } from './api.schemas';
@@ -1764,5 +1774,817 @@ export const useUpdateSettings = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getUpdateSettingsMutationOptions(options), queryClient);
+    }
+
+export const getListCoverageAreasUrl = () => {
+
+
+
+
+  return `/api/coverage/areas`
+}
+
+/**
+ * @summary List areas that support coverage demand
+ */
+export const listCoverageAreas = async ( options?: Parameters<typeof customFetch>[1]): Promise<CoverageArea[]> => {
+
+  return customFetch<CoverageArea[]>(getListCoverageAreasUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListCoverageAreasQueryKey = () => {
+    return [
+    `/api/coverage/areas`
+    ] as const;
+    }
+
+
+export const getListCoverageAreasQueryOptions = <TData = Awaited<ReturnType<typeof listCoverageAreas>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListCoverageAreasQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listCoverageAreas>>> = ({ signal }) => listCoverageAreas({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListCoverageAreasQueryResult = NonNullable<Awaited<ReturnType<typeof listCoverageAreas>>>
+export type ListCoverageAreasQueryError = ErrorType<ErrorResponse>
+
+
+export function useListCoverageAreas<TData = Awaited<ReturnType<typeof listCoverageAreas>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoverageAreas>>,
+          TError,
+          Awaited<ReturnType<typeof listCoverageAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCoverageAreas<TData = Awaited<ReturnType<typeof listCoverageAreas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCoverageAreas>>,
+          TError,
+          Awaited<ReturnType<typeof listCoverageAreas>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListCoverageAreas<TData = Awaited<ReturnType<typeof listCoverageAreas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List areas that support coverage demand
+ */
+
+export function useListCoverageAreas<TData = Awaited<ReturnType<typeof listCoverageAreas>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listCoverageAreas>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListCoverageAreasQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetCoverageDemandUrl = (params: GetCoverageDemandParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/coverage/demand?${stringifiedParams}` : `/api/coverage/demand`
+}
+
+/**
+ * @summary Get hourly coverage demand for one area and weekday
+ */
+export const getCoverageDemand = async (params: GetCoverageDemandParams, options?: Parameters<typeof customFetch>[1]): Promise<CoverageDemandDay> => {
+
+  return customFetch<CoverageDemandDay>(getGetCoverageDemandUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoverageDemandQueryKey = (params?: GetCoverageDemandParams,) => {
+    return [
+    `/api/coverage/demand`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetCoverageDemandQueryOptions = <TData = Awaited<ReturnType<typeof getCoverageDemand>>, TError = ErrorType<ErrorResponse>>(params: GetCoverageDemandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoverageDemandQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoverageDemand>>> = ({ signal }) => getCoverageDemand(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCoverageDemandQueryResult = NonNullable<Awaited<ReturnType<typeof getCoverageDemand>>>
+export type GetCoverageDemandQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetCoverageDemand<TData = Awaited<ReturnType<typeof getCoverageDemand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetCoverageDemandParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoverageDemand>>,
+          TError,
+          Awaited<ReturnType<typeof getCoverageDemand>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoverageDemand<TData = Awaited<ReturnType<typeof getCoverageDemand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetCoverageDemandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoverageDemand>>,
+          TError,
+          Awaited<ReturnType<typeof getCoverageDemand>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoverageDemand<TData = Awaited<ReturnType<typeof getCoverageDemand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetCoverageDemandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get hourly coverage demand for one area and weekday
+ */
+
+export function useGetCoverageDemand<TData = Awaited<ReturnType<typeof getCoverageDemand>>, TError = ErrorType<ErrorResponse>>(
+ params: GetCoverageDemandParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageDemand>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCoverageDemandQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSaveCoverageDemandUrl = () => {
+
+
+
+
+  return `/api/coverage/demand`
+}
+
+/**
+ * @summary Save default demand or one week's override for a day
+ */
+export const saveCoverageDemand = async (coverageDemandUpdate: CoverageDemandUpdate, options?: Parameters<typeof customFetch>[1]): Promise<CoverageDemandDay> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoverageDemandDay>(getSaveCoverageDemandUrl(),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coverageDemandUpdate)
+  }
+);}
+
+
+
+
+
+export const getSaveCoverageDemandMutationKey = () => ['saveCoverageDemand'] as const;
+
+export const getSaveCoverageDemandMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCoverageDemand>>, TError,SaveCoverageDemandMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof saveCoverageDemand>>, TError,SaveCoverageDemandMutationVariables, TContext> => {
+
+const mutationKey = getSaveCoverageDemandMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof saveCoverageDemand>>, SaveCoverageDemandMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  saveCoverageDemand(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SaveCoverageDemandMutationResult = NonNullable<Awaited<ReturnType<typeof saveCoverageDemand>>>
+    export type SaveCoverageDemandMutationBody = BodyType<CoverageDemandUpdate>
+    export type SaveCoverageDemandMutationError = ErrorType<ErrorResponse>
+    export type SaveCoverageDemandMutationVariables = {data: BodyType<CoverageDemandUpdate>}
+
+    /**
+ * @summary Save default demand or one week's override for a day
+ */
+export const useSaveCoverageDemand = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof saveCoverageDemand>>, TError,SaveCoverageDemandMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof saveCoverageDemand>>,
+        TError,
+        SaveCoverageDemandMutationVariables,
+        TContext
+      > => {
+      return useMutation(getSaveCoverageDemandMutationOptions(options), queryClient);
+    }
+
+export const getCopyCoverageDemandUrl = () => {
+
+
+
+
+  return `/api/coverage/demand/copy`
+}
+
+/**
+ * @summary Copy one weekday's demand to selected weekdays
+ */
+export const copyCoverageDemand = async (coverageDemandCopyInput: CoverageDemandCopyInput, options?: Parameters<typeof customFetch>[1]): Promise<CopyCoverageDemand200> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CopyCoverageDemand200>(getCopyCoverageDemandUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(coverageDemandCopyInput)
+  }
+);}
+
+
+
+
+
+export const getCopyCoverageDemandMutationKey = () => ['copyCoverageDemand'] as const;
+
+export const getCopyCoverageDemandMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyCoverageDemand>>, TError,CopyCoverageDemandMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof copyCoverageDemand>>, TError,CopyCoverageDemandMutationVariables, TContext> => {
+
+const mutationKey = getCopyCoverageDemandMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof copyCoverageDemand>>, CopyCoverageDemandMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  copyCoverageDemand(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CopyCoverageDemandMutationResult = NonNullable<Awaited<ReturnType<typeof copyCoverageDemand>>>
+    export type CopyCoverageDemandMutationBody = BodyType<CoverageDemandCopyInput>
+    export type CopyCoverageDemandMutationError = ErrorType<ErrorResponse>
+    export type CopyCoverageDemandMutationVariables = {data: BodyType<CoverageDemandCopyInput>}
+
+    /**
+ * @summary Copy one weekday's demand to selected weekdays
+ */
+export const useCopyCoverageDemand = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof copyCoverageDemand>>, TError,CopyCoverageDemandMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof copyCoverageDemand>>,
+        TError,
+        CopyCoverageDemandMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCopyCoverageDemandMutationOptions(options), queryClient);
+    }
+
+export const getGetCoverageWeekUrl = (weekStartDate: DateOnly,) => {
+
+
+
+
+  return `/api/coverage/weeks/${weekStartDate}`
+}
+
+/**
+ * @summary Get coverage summaries and hourly results for a week
+ */
+export const getCoverageWeek = async (weekStartDate: DateOnly, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+  return customFetch<CoverageWeek>(getGetCoverageWeekUrl(weekStartDate),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCoverageWeekQueryKey = (weekStartDate: DateOnly,) => {
+    return [
+    `/api/coverage/weeks/${weekStartDate}`
+    ] as const;
+    }
+
+
+export const getGetCoverageWeekQueryOptions = <TData = Awaited<ReturnType<typeof getCoverageWeek>>, TError = ErrorType<ErrorResponse>>(weekStartDate: DateOnly, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCoverageWeekQueryKey(weekStartDate);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCoverageWeek>>> = ({ signal }) => getCoverageWeek(weekStartDate, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: weekStartDate !== null && weekStartDate !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetCoverageWeekQueryResult = NonNullable<Awaited<ReturnType<typeof getCoverageWeek>>>
+export type GetCoverageWeekQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetCoverageWeek<TData = Awaited<ReturnType<typeof getCoverageWeek>>, TError = ErrorType<ErrorResponse>>(
+ weekStartDate: DateOnly, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoverageWeek>>,
+          TError,
+          Awaited<ReturnType<typeof getCoverageWeek>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoverageWeek<TData = Awaited<ReturnType<typeof getCoverageWeek>>, TError = ErrorType<ErrorResponse>>(
+ weekStartDate: DateOnly, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCoverageWeek>>,
+          TError,
+          Awaited<ReturnType<typeof getCoverageWeek>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetCoverageWeek<TData = Awaited<ReturnType<typeof getCoverageWeek>>, TError = ErrorType<ErrorResponse>>(
+ weekStartDate: DateOnly, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get coverage summaries and hourly results for a week
+ */
+
+export function useGetCoverageWeek<TData = Awaited<ReturnType<typeof getCoverageWeek>>, TError = ErrorType<ErrorResponse>>(
+ weekStartDate: DateOnly, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCoverageWeek>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetCoverageWeekQueryOptions(weekStartDate,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGenerateCoverageWeekUrl = (weekStartDate: DateOnly,) => {
+
+
+
+
+  return `/api/coverage/weeks/${weekStartDate}`
+}
+
+/**
+ * @summary Calculate and save needed shifts for a draft week
+ */
+export const generateCoverageWeek = async (weekStartDate: DateOnly, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+  return customFetch<CoverageWeek>(getGenerateCoverageWeekUrl(weekStartDate),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getGenerateCoverageWeekMutationKey = () => ['generateCoverageWeek'] as const;
+
+export const getGenerateCoverageWeekMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCoverageWeek>>, TError,GenerateCoverageWeekMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof generateCoverageWeek>>, TError,GenerateCoverageWeekMutationVariables, TContext> => {
+
+const mutationKey = getGenerateCoverageWeekMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof generateCoverageWeek>>, GenerateCoverageWeekMutationVariables> = (props) => {
+          const {weekStartDate} = props ?? {};
+
+          return  generateCoverageWeek(weekStartDate,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GenerateCoverageWeekMutationResult = NonNullable<Awaited<ReturnType<typeof generateCoverageWeek>>>
+
+    export type GenerateCoverageWeekMutationError = ErrorType<ErrorResponse>
+    export type GenerateCoverageWeekMutationVariables = {weekStartDate: DateOnly}
+
+    /**
+ * @summary Calculate and save needed shifts for a draft week
+ */
+export const useGenerateCoverageWeek = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof generateCoverageWeek>>, TError,GenerateCoverageWeekMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof generateCoverageWeek>>,
+        TError,
+        GenerateCoverageWeekMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGenerateCoverageWeekMutationOptions(options), queryClient);
+    }
+
+export const getAddManualCoverageSlotUrl = (weekStartDate: DateOnly,) => {
+
+
+
+
+  return `/api/coverage/weeks/${weekStartDate}/slots`
+}
+
+/**
+ * @summary Add a manual slot to a draft week
+ */
+export const addManualCoverageSlot = async (weekStartDate: DateOnly,
+    manualCoverageSlotInput: ManualCoverageSlotInput, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoverageWeek>(getAddManualCoverageSlotUrl(weekStartDate),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(manualCoverageSlotInput)
+  }
+);}
+
+
+
+
+
+export const getAddManualCoverageSlotMutationKey = () => ['addManualCoverageSlot'] as const;
+
+export const getAddManualCoverageSlotMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addManualCoverageSlot>>, TError,AddManualCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof addManualCoverageSlot>>, TError,AddManualCoverageSlotMutationVariables, TContext> => {
+
+const mutationKey = getAddManualCoverageSlotMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof addManualCoverageSlot>>, AddManualCoverageSlotMutationVariables> = (props) => {
+          const {weekStartDate,data} = props ?? {};
+
+          return  addManualCoverageSlot(weekStartDate,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AddManualCoverageSlotMutationResult = NonNullable<Awaited<ReturnType<typeof addManualCoverageSlot>>>
+    export type AddManualCoverageSlotMutationBody = BodyType<ManualCoverageSlotInput>
+    export type AddManualCoverageSlotMutationError = ErrorType<ErrorResponse>
+    export type AddManualCoverageSlotMutationVariables = {weekStartDate: DateOnly;data: BodyType<ManualCoverageSlotInput>}
+
+    /**
+ * @summary Add a manual slot to a draft week
+ */
+export const useAddManualCoverageSlot = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addManualCoverageSlot>>, TError,AddManualCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof addManualCoverageSlot>>,
+        TError,
+        AddManualCoverageSlotMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAddManualCoverageSlotMutationOptions(options), queryClient);
+    }
+
+export const getUpdateCoverageSlotUrl = (slotId: string,) => {
+
+
+
+
+  return `/api/coverage/slots/${slotId}`
+}
+
+/**
+ * @summary Change a draft slot's start time
+ */
+export const updateCoverageSlot = async (slotId: string,
+    updateCoverageSlotInput: UpdateCoverageSlotInput, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<CoverageWeek>(getUpdateCoverageSlotUrl(slotId),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(updateCoverageSlotInput)
+  }
+);}
+
+
+
+
+
+export const getUpdateCoverageSlotMutationKey = () => ['updateCoverageSlot'] as const;
+
+export const getUpdateCoverageSlotMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCoverageSlot>>, TError,UpdateCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateCoverageSlot>>, TError,UpdateCoverageSlotMutationVariables, TContext> => {
+
+const mutationKey = getUpdateCoverageSlotMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateCoverageSlot>>, UpdateCoverageSlotMutationVariables> = (props) => {
+          const {slotId,data} = props ?? {};
+
+          return  updateCoverageSlot(slotId,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateCoverageSlotMutationResult = NonNullable<Awaited<ReturnType<typeof updateCoverageSlot>>>
+    export type UpdateCoverageSlotMutationBody = BodyType<UpdateCoverageSlotInput>
+    export type UpdateCoverageSlotMutationError = ErrorType<ErrorResponse>
+    export type UpdateCoverageSlotMutationVariables = {slotId: string;data: BodyType<UpdateCoverageSlotInput>}
+
+    /**
+ * @summary Change a draft slot's start time
+ */
+export const useUpdateCoverageSlot = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCoverageSlot>>, TError,UpdateCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateCoverageSlot>>,
+        TError,
+        UpdateCoverageSlotMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateCoverageSlotMutationOptions(options), queryClient);
+    }
+
+export const getDeleteCoverageSlotUrl = (slotId: string,) => {
+
+
+
+
+  return `/api/coverage/slots/${slotId}`
+}
+
+/**
+ * @summary Delete a slot from a draft week
+ */
+export const deleteCoverageSlot = async (slotId: string, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+  return customFetch<CoverageWeek>(getDeleteCoverageSlotUrl(slotId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteCoverageSlotMutationKey = () => ['deleteCoverageSlot'] as const;
+
+export const getDeleteCoverageSlotMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoverageSlot>>, TError,DeleteCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteCoverageSlot>>, TError,DeleteCoverageSlotMutationVariables, TContext> => {
+
+const mutationKey = getDeleteCoverageSlotMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteCoverageSlot>>, DeleteCoverageSlotMutationVariables> = (props) => {
+          const {slotId} = props ?? {};
+
+          return  deleteCoverageSlot(slotId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteCoverageSlotMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCoverageSlot>>>
+
+    export type DeleteCoverageSlotMutationError = ErrorType<ErrorResponse>
+    export type DeleteCoverageSlotMutationVariables = {slotId: string}
+
+    /**
+ * @summary Delete a slot from a draft week
+ */
+export const useDeleteCoverageSlot = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCoverageSlot>>, TError,DeleteCoverageSlotMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteCoverageSlot>>,
+        TError,
+        DeleteCoverageSlotMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteCoverageSlotMutationOptions(options), queryClient);
     }
 

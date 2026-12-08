@@ -171,5 +171,257 @@ export interface Settings {
   /** @items.minimum 0 */
   contractedHoursPresets: number[];
   weekStarts: SettingsWeekStarts;
+  /**
+     * @minimum 1
+     * @maximum 24
+     */
+  shiftLengthHours: number;
+  /** @minimum 0 */
+  paidBreakMinutes: number;
+  /** @minimum 0 */
+  minRestHours: number;
+  /**
+     * @minimum 0
+     * @maximum 7
+     */
+  minDaysOffPerWeek: number;
 }
+
+/**
+ * @pattern ^\d{4}-\d{2}-\d{2}$
+ */
+export type DateOnly = string;
+
+export interface CoverageArea {
+  id: string;
+  name: string;
+}
+
+export interface CoverageDemandHour {
+  /**
+     * @minimum 0
+     * @maximum 23
+     */
+  hour: number;
+  startTime: string;
+  endTime: string;
+  /** @minimum 0 */
+  peopleNeeded: number;
+}
+
+export type CoverageDemandDaySource = typeof CoverageDemandDaySource[keyof typeof CoverageDemandDaySource];
+
+
+export const CoverageDemandDaySource = {
+  default: 'default',
+  override: 'override',
+} as const;
+
+export interface CoverageDemandDay {
+  areaId: string;
+  areaName: string;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  dayName: string;
+  opensAt: string;
+  closesAt: string;
+  closed: boolean;
+  /**
+     * @nullable
+     * @pattern ^\d{4}-\d{2}-\d{2}$
+     */
+  weekStartDate: string | null;
+  source: CoverageDemandDaySource;
+  hours: CoverageDemandHour[];
+}
+
+export type CoverageDemandUpdateHoursItem = {
+  /**
+     * @minimum 0
+     * @maximum 23
+     */
+  hour: number;
+  /** @minimum 0 */
+  peopleNeeded: number;
+};
+
+export interface CoverageDemandUpdate {
+  areaId: string;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  weekStartDate?: DateOnly;
+  /** @minItems 1 */
+  hours: CoverageDemandUpdateHoursItem[];
+}
+
+export interface CoverageDemandCopyInput {
+  areaId: string;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  sourceWeekday: number;
+  /**
+     * @minItems 1
+     * @items.minimum 1
+     * @items.maximum 7
+     */
+  targetWeekdays: number[];
+  weekStartDate?: DateOnly;
+}
+
+export type CoverageSummaryStartsByTimeItem = {
+  startTime: string;
+  /** @minimum 0 */
+  count: number;
+};
+
+export interface CoverageSummary {
+  /** @minimum 0 */
+  neededHours: number;
+  /** @minimum 0 */
+  rosteredHours: number;
+  /** @minimum 0 */
+  efficiencyPercent: number;
+  /** @minimum 0 */
+  slotCount: number;
+  startsByTime: CoverageSummaryStartsByTimeItem[];
+}
+
+export type CoverageSlotSource = typeof CoverageSlotSource[keyof typeof CoverageSlotSource];
+
+
+export const CoverageSlotSource = {
+  engine: 'engine',
+  manual: 'manual',
+  custom: 'custom',
+} as const;
+
+export type CoverageSlotStatus = typeof CoverageSlotStatus[keyof typeof CoverageSlotStatus];
+
+
+export const CoverageSlotStatus = {
+  unfilled: 'unfilled',
+  assigned: 'assigned',
+  published: 'published',
+} as const;
+
+export interface CoverageSlot {
+  id: string;
+  areaId: string;
+  areaName: string;
+  date: DateOnly;
+  startTime: string;
+  endTime: string;
+  source: CoverageSlotSource;
+  status: CoverageSlotStatus;
+  /** @nullable */
+  reason: string | null;
+}
+
+export type CoverageHourStatus = typeof CoverageHourStatus[keyof typeof CoverageHourStatus];
+
+
+export const CoverageHourStatus = {
+  short: 'short',
+  extra: 'extra',
+  ok: 'ok',
+} as const;
+
+export interface CoverageHour {
+  /**
+     * @minimum 0
+     * @maximum 23
+     */
+  hour: number;
+  startTime: string;
+  endTime: string;
+  /** @minimum 0 */
+  demand: number;
+  /** @minimum 0 */
+  covered: number;
+  /** @minimum 0 */
+  short: number;
+  /** @minimum 0 */
+  extra: number;
+  status: CoverageHourStatus;
+}
+
+export interface CoverageDay {
+  date: DateOnly;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  dayName: string;
+  opensAt: string;
+  closesAt: string;
+  closed: boolean;
+  summary: CoverageSummary;
+  hours: CoverageHour[];
+  slots: CoverageSlot[];
+}
+
+export interface CoverageAreaWeek {
+  areaId: string;
+  areaName: string;
+  summary: CoverageSummary;
+  days: CoverageDay[];
+}
+
+/**
+ * @nullable
+ */
+export type CoverageWeekStatus = typeof CoverageWeekStatus[keyof typeof CoverageWeekStatus] | null;
+
+
+export const CoverageWeekStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface CoverageWeek {
+  /** @nullable */
+  weekId: string | null;
+  weekStartDate: DateOnly;
+  /** @nullable */
+  status: CoverageWeekStatus;
+  generated: boolean;
+  areas: CoverageAreaWeek[];
+  summary: CoverageSummary;
+}
+
+export interface ManualCoverageSlotInput {
+  areaId: string;
+  date: DateOnly;
+  /** @pattern ^([01][0-9]|2[0-3]):00$ */
+  startTime: string;
+}
+
+export interface UpdateCoverageSlotInput {
+  /** @pattern ^([01][0-9]|2[0-3]):00$ */
+  startTime: string;
+}
+
+export type GetCoverageDemandParams = {
+areaId: string;
+/**
+ * @minimum 1
+ * @maximum 7
+ */
+weekday: number;
+weekStartDate?: DateOnly;
+};
+
+export type CopyCoverageDemand200 = {
+  success: boolean;
+  copiedDays: number;
+};
 

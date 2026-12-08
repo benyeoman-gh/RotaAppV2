@@ -50,3 +50,21 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 - [x] Activity logs record sign-ins, profile edits, area changes, role changes, permission changes, and settings changes.
 - [x] Logout invalidates the session token.
 - [x] The seed command refuses to run in production.
+
+## Phase 3A — Coverage tools
+
+- [x] Add coverage demand, override, draft-week, and shift-slot tables to the development database.
+- [x] Seed the development database with hourly Bar and Restaurant defaults and the four shift settings.
+- [x] Manager and Supervisor can access coverage endpoints; Staff receives 403.
+- [x] Confirm all seeded Restaurant and Bar weekday/hour values match `docs/SPEC.md`.
+- [x] Save default demand and copy it to another weekday; the saved values persist through the API.
+- [x] Save a week-specific override; confirm it affects that week while the default remains unchanged.
+- [x] Generate a Monday-start week; confirm it contains Bar and Restaurant results for all seven days.
+- [x] Recalculate a draft week; engine slots are replaced while manually edited slots remain.
+- [x] A published week rejects recalculation, manual edits, and deletion.
+- [x] Change a slot start, add a manual slot, and delete a slot; confirm hourly cover and efficiency recalculate.
+- [x] Confirm the Sunday latest shift start is 12:00 with current opening hours.
+- [x] Confirm generation uses zero custom-shift cover while source systems are absent.
+- [x] Confirm coverage demand and shift start times reject non-whole-hour boundaries rather than misaligning the hourly grid.
+- [x] Verify the new UI provides accessible button labels, text status labels, and 44x44 minimum controls in code.
+- [ ] Inspect the signed-in coverage screens and large-text behavior in Expo Go.

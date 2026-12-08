@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import adminAccessRouter from "./admin-access";
 import adminClubRouter from "./admin-club";
 import authRouter from "./auth";
+import coverageRouter from "./coverage";
 import healthRouter from "./health";
 import profileRouter from "./profile";
 
@@ -12,5 +13,6 @@ router.use(authRouter);
 router.use(profileRouter);
 router.use(adminAccessRouter);
 router.use(adminClubRouter);
+router.use(coverageRouter);
 
 export default router;

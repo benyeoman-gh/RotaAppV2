@@ -327,6 +327,15 @@ export const getSettingsResponseUrgentShiftHoursMin = 0;
 
 export const getSettingsResponseContractedHoursPresetsItemMin = 0;
 
+export const getSettingsResponseShiftLengthHoursMax = 24;
+
+export const getSettingsResponsePaidBreakMinutesMin = 0;
+
+export const getSettingsResponseMinRestHoursMin = 0;
+
+export const getSettingsResponseMinDaysOffPerWeekMin = 0;
+export const getSettingsResponseMinDaysOffPerWeekMax = 7;
+
 
 
 export const GetSettingsResponse = zod.object({
@@ -336,7 +345,11 @@ export const GetSettingsResponse = zod.object({
   "urgentShiftHours": zod.int().min(getSettingsResponseUrgentShiftHoursMin),
   "contractedFirstPriority": zod.boolean(),
   "contractedHoursPresets": zod.array(zod.number().min(getSettingsResponseContractedHoursPresetsItemMin)),
-  "weekStarts": zod.enum(['Monday', 'Sunday'])
+  "weekStarts": zod.enum(['Monday', 'Sunday']),
+  "shiftLengthHours": zod.int().min(1).max(getSettingsResponseShiftLengthHoursMax),
+  "paidBreakMinutes": zod.int().min(getSettingsResponsePaidBreakMinutesMin),
+  "minRestHours": zod.number().min(getSettingsResponseMinRestHoursMin),
+  "minDaysOffPerWeek": zod.int().min(getSettingsResponseMinDaysOffPerWeekMin).max(getSettingsResponseMinDaysOffPerWeekMax)
 })
 
 
@@ -352,6 +365,15 @@ export const updateSettingsBodyUrgentShiftHoursMin = 0;
 
 export const updateSettingsBodyContractedHoursPresetsItemMin = 0;
 
+export const updateSettingsBodyShiftLengthHoursMax = 24;
+
+export const updateSettingsBodyPaidBreakMinutesMin = 0;
+
+export const updateSettingsBodyMinRestHoursMin = 0;
+
+export const updateSettingsBodyMinDaysOffPerWeekMin = 0;
+export const updateSettingsBodyMinDaysOffPerWeekMax = 7;
+
 
 
 export const UpdateSettingsBody = zod.object({
@@ -361,7 +383,11 @@ export const UpdateSettingsBody = zod.object({
   "urgentShiftHours": zod.int().min(updateSettingsBodyUrgentShiftHoursMin),
   "contractedFirstPriority": zod.boolean(),
   "contractedHoursPresets": zod.array(zod.number().min(updateSettingsBodyContractedHoursPresetsItemMin)),
-  "weekStarts": zod.enum(['Monday', 'Sunday'])
+  "weekStarts": zod.enum(['Monday', 'Sunday']),
+  "shiftLengthHours": zod.int().min(1).max(updateSettingsBodyShiftLengthHoursMax),
+  "paidBreakMinutes": zod.int().min(updateSettingsBodyPaidBreakMinutesMin),
+  "minRestHours": zod.number().min(updateSettingsBodyMinRestHoursMin),
+  "minDaysOffPerWeek": zod.int().min(updateSettingsBodyMinDaysOffPerWeekMin).max(updateSettingsBodyMinDaysOffPerWeekMax)
 })
 
 
@@ -373,6 +399,15 @@ export const updateSettingsResponseUrgentShiftHoursMin = 0;
 
 export const updateSettingsResponseContractedHoursPresetsItemMin = 0;
 
+export const updateSettingsResponseShiftLengthHoursMax = 24;
+
+export const updateSettingsResponsePaidBreakMinutesMin = 0;
+
+export const updateSettingsResponseMinRestHoursMin = 0;
+
+export const updateSettingsResponseMinDaysOffPerWeekMin = 0;
+export const updateSettingsResponseMinDaysOffPerWeekMax = 7;
+
 
 
 export const UpdateSettingsResponse = zod.object({
@@ -382,7 +417,797 @@ export const UpdateSettingsResponse = zod.object({
   "urgentShiftHours": zod.int().min(updateSettingsResponseUrgentShiftHoursMin),
   "contractedFirstPriority": zod.boolean(),
   "contractedHoursPresets": zod.array(zod.number().min(updateSettingsResponseContractedHoursPresetsItemMin)),
-  "weekStarts": zod.enum(['Monday', 'Sunday'])
+  "weekStarts": zod.enum(['Monday', 'Sunday']),
+  "shiftLengthHours": zod.int().min(1).max(updateSettingsResponseShiftLengthHoursMax),
+  "paidBreakMinutes": zod.int().min(updateSettingsResponsePaidBreakMinutesMin),
+  "minRestHours": zod.number().min(updateSettingsResponseMinRestHoursMin),
+  "minDaysOffPerWeek": zod.int().min(updateSettingsResponseMinDaysOffPerWeekMin).max(updateSettingsResponseMinDaysOffPerWeekMax)
+})
+
+
+/**
+ * @summary List areas that support coverage demand
+ */
+export const ListCoverageAreasResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string()
+})
+export const ListCoverageAreasResponse = zod.array(ListCoverageAreasResponseItem)
+
+
+/**
+ * @summary Get hourly coverage demand for one area and weekday
+ */
+export const getCoverageDemandQueryWeekdayMax = 7;
+
+export const getCoverageDemandQueryWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetCoverageDemandQueryParams = zod.object({
+  "areaId": zod.coerce.string(),
+  "weekday": zod.coerce.number().int().min(1).max(getCoverageDemandQueryWeekdayMax),
+  "weekStartDate": zod.coerce.string().regex(getCoverageDemandQueryWeekStartDateRegExp).optional()
+})
+
+export const getCoverageDemandResponseWeekdayMax = 7;
+
+export const getCoverageDemandResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoverageDemandResponseHoursItemHourMin = 0;
+export const getCoverageDemandResponseHoursItemHourMax = 23;
+
+export const getCoverageDemandResponseHoursItemPeopleNeededMin = 0;
+
+
+
+export const GetCoverageDemandResponse = zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "weekday": zod.int().min(1).max(getCoverageDemandResponseWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "weekStartDate": zod.string().regex(getCoverageDemandResponseWeekStartDateRegExp).nullable(),
+  "source": zod.enum(['default', 'override']),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(getCoverageDemandResponseHoursItemHourMin).max(getCoverageDemandResponseHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "peopleNeeded": zod.int().min(getCoverageDemandResponseHoursItemPeopleNeededMin)
+}))
+})
+
+
+/**
+ * @summary Save default demand or one week's override for a day
+ */
+export const saveCoverageDemandBodyWeekdayMax = 7;
+
+export const saveCoverageDemandBodyWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const saveCoverageDemandBodyHoursItemHourMin = 0;
+export const saveCoverageDemandBodyHoursItemHourMax = 23;
+
+export const saveCoverageDemandBodyHoursItemPeopleNeededMin = 0;
+
+
+
+
+export const SaveCoverageDemandBody = zod.object({
+  "areaId": zod.string(),
+  "weekday": zod.int().min(1).max(saveCoverageDemandBodyWeekdayMax),
+  "weekStartDate": zod.string().regex(saveCoverageDemandBodyWeekStartDateRegExp).optional(),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(saveCoverageDemandBodyHoursItemHourMin).max(saveCoverageDemandBodyHoursItemHourMax),
+  "peopleNeeded": zod.int().min(saveCoverageDemandBodyHoursItemPeopleNeededMin)
+})).min(1)
+})
+
+export const saveCoverageDemandResponseWeekdayMax = 7;
+
+export const saveCoverageDemandResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const saveCoverageDemandResponseHoursItemHourMin = 0;
+export const saveCoverageDemandResponseHoursItemHourMax = 23;
+
+export const saveCoverageDemandResponseHoursItemPeopleNeededMin = 0;
+
+
+
+export const SaveCoverageDemandResponse = zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "weekday": zod.int().min(1).max(saveCoverageDemandResponseWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "weekStartDate": zod.string().regex(saveCoverageDemandResponseWeekStartDateRegExp).nullable(),
+  "source": zod.enum(['default', 'override']),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(saveCoverageDemandResponseHoursItemHourMin).max(saveCoverageDemandResponseHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "peopleNeeded": zod.int().min(saveCoverageDemandResponseHoursItemPeopleNeededMin)
+}))
+})
+
+
+/**
+ * @summary Copy one weekday's demand to selected weekdays
+ */
+export const copyCoverageDemandBodySourceWeekdayMax = 7;
+
+export const copyCoverageDemandBodyTargetWeekdaysItemMax = 7;
+
+
+export const copyCoverageDemandBodyWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const CopyCoverageDemandBody = zod.object({
+  "areaId": zod.string(),
+  "sourceWeekday": zod.int().min(1).max(copyCoverageDemandBodySourceWeekdayMax),
+  "targetWeekdays": zod.array(zod.int().min(1).max(copyCoverageDemandBodyTargetWeekdaysItemMax)).min(1),
+  "weekStartDate": zod.string().regex(copyCoverageDemandBodyWeekStartDateRegExp).optional()
+})
+
+export const CopyCoverageDemandResponse = zod.object({
+  "success": zod.boolean(),
+  "copiedDays": zod.int()
+})
+
+
+/**
+ * @summary Get coverage summaries and hourly results for a week
+ */
+export const getCoverageWeekPathWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GetCoverageWeekParams = zod.object({
+  "weekStartDate": zod.coerce.string().regex(getCoverageWeekPathWeekStartDateRegExp)
+})
+
+export const getCoverageWeekResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoverageWeekResponseAreasItemSummaryNeededHoursMin = 0;
+
+export const getCoverageWeekResponseAreasItemSummaryRosteredHoursMin = 0;
+
+export const getCoverageWeekResponseAreasItemSummaryEfficiencyPercentMin = 0;
+
+export const getCoverageWeekResponseAreasItemSummarySlotCountMin = 0;
+
+export const getCoverageWeekResponseAreasItemSummaryStartsByTimeItemCountMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoverageWeekResponseAreasItemDaysItemWeekdayMax = 7;
+
+export const getCoverageWeekResponseAreasItemDaysItemSummaryNeededHoursMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemSummaryRosteredHoursMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemSummaryEfficiencyPercentMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemSummarySlotCountMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemHourMin = 0;
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemHourMax = 23;
+
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemDemandMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemCoveredMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemShortMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemHoursItemExtraMin = 0;
+
+export const getCoverageWeekResponseAreasItemDaysItemSlotsItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const getCoverageWeekResponseSummaryNeededHoursMin = 0;
+
+export const getCoverageWeekResponseSummaryRosteredHoursMin = 0;
+
+export const getCoverageWeekResponseSummaryEfficiencyPercentMin = 0;
+
+export const getCoverageWeekResponseSummarySlotCountMin = 0;
+
+export const getCoverageWeekResponseSummaryStartsByTimeItemCountMin = 0;
+
+
+
+export const GetCoverageWeekResponse = zod.object({
+  "weekId": zod.string().nullable(),
+  "weekStartDate": zod.string().regex(getCoverageWeekResponseWeekStartDateRegExp),
+  "status": zod.union([zod.literal('draft'),zod.literal('published'),zod.literal(null)]).nullable(),
+  "generated": zod.boolean(),
+  "areas": zod.array(zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(getCoverageWeekResponseAreasItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(getCoverageWeekResponseAreasItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(getCoverageWeekResponseAreasItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(getCoverageWeekResponseAreasItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(getCoverageWeekResponseAreasItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "days": zod.array(zod.object({
+  "date": zod.string().regex(getCoverageWeekResponseAreasItemDaysItemDateRegExp),
+  "weekday": zod.int().min(1).max(getCoverageWeekResponseAreasItemDaysItemWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(getCoverageWeekResponseAreasItemDaysItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(getCoverageWeekResponseAreasItemDaysItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(getCoverageWeekResponseAreasItemDaysItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(getCoverageWeekResponseAreasItemDaysItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(getCoverageWeekResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(getCoverageWeekResponseAreasItemDaysItemHoursItemHourMin).max(getCoverageWeekResponseAreasItemDaysItemHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "demand": zod.int().min(getCoverageWeekResponseAreasItemDaysItemHoursItemDemandMin),
+  "covered": zod.int().min(getCoverageWeekResponseAreasItemDaysItemHoursItemCoveredMin),
+  "short": zod.int().min(getCoverageWeekResponseAreasItemDaysItemHoursItemShortMin),
+  "extra": zod.int().min(getCoverageWeekResponseAreasItemDaysItemHoursItemExtraMin),
+  "status": zod.enum(['short', 'extra', 'ok'])
+})),
+  "slots": zod.array(zod.object({
+  "id": zod.string(),
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "date": zod.string().regex(getCoverageWeekResponseAreasItemDaysItemSlotsItemDateRegExp),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "source": zod.enum(['engine', 'manual', 'custom']),
+  "status": zod.enum(['unfilled', 'assigned', 'published']),
+  "reason": zod.string().nullable()
+}))
+}))
+})),
+  "summary": zod.object({
+  "neededHours": zod.number().min(getCoverageWeekResponseSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(getCoverageWeekResponseSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(getCoverageWeekResponseSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(getCoverageWeekResponseSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(getCoverageWeekResponseSummaryStartsByTimeItemCountMin)
+}))
+})
+})
+
+
+/**
+ * @summary Calculate and save needed shifts for a draft week
+ */
+export const generateCoverageWeekPathWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const GenerateCoverageWeekParams = zod.object({
+  "weekStartDate": zod.coerce.string().regex(generateCoverageWeekPathWeekStartDateRegExp)
+})
+
+export const generateCoverageWeekResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateCoverageWeekResponseAreasItemSummaryNeededHoursMin = 0;
+
+export const generateCoverageWeekResponseAreasItemSummaryRosteredHoursMin = 0;
+
+export const generateCoverageWeekResponseAreasItemSummaryEfficiencyPercentMin = 0;
+
+export const generateCoverageWeekResponseAreasItemSummarySlotCountMin = 0;
+
+export const generateCoverageWeekResponseAreasItemSummaryStartsByTimeItemCountMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateCoverageWeekResponseAreasItemDaysItemWeekdayMax = 7;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSummaryNeededHoursMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSummaryRosteredHoursMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSummaryEfficiencyPercentMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSummarySlotCountMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemHourMin = 0;
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemHourMax = 23;
+
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemDemandMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemCoveredMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemShortMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemHoursItemExtraMin = 0;
+
+export const generateCoverageWeekResponseAreasItemDaysItemSlotsItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const generateCoverageWeekResponseSummaryNeededHoursMin = 0;
+
+export const generateCoverageWeekResponseSummaryRosteredHoursMin = 0;
+
+export const generateCoverageWeekResponseSummaryEfficiencyPercentMin = 0;
+
+export const generateCoverageWeekResponseSummarySlotCountMin = 0;
+
+export const generateCoverageWeekResponseSummaryStartsByTimeItemCountMin = 0;
+
+
+
+export const GenerateCoverageWeekResponse = zod.object({
+  "weekId": zod.string().nullable(),
+  "weekStartDate": zod.string().regex(generateCoverageWeekResponseWeekStartDateRegExp),
+  "status": zod.union([zod.literal('draft'),zod.literal('published'),zod.literal(null)]).nullable(),
+  "generated": zod.boolean(),
+  "areas": zod.array(zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(generateCoverageWeekResponseAreasItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(generateCoverageWeekResponseAreasItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(generateCoverageWeekResponseAreasItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(generateCoverageWeekResponseAreasItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(generateCoverageWeekResponseAreasItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "days": zod.array(zod.object({
+  "date": zod.string().regex(generateCoverageWeekResponseAreasItemDaysItemDateRegExp),
+  "weekday": zod.int().min(1).max(generateCoverageWeekResponseAreasItemDaysItemWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(generateCoverageWeekResponseAreasItemDaysItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(generateCoverageWeekResponseAreasItemDaysItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(generateCoverageWeekResponseAreasItemDaysItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemHoursItemHourMin).max(generateCoverageWeekResponseAreasItemDaysItemHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "demand": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemHoursItemDemandMin),
+  "covered": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemHoursItemCoveredMin),
+  "short": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemHoursItemShortMin),
+  "extra": zod.int().min(generateCoverageWeekResponseAreasItemDaysItemHoursItemExtraMin),
+  "status": zod.enum(['short', 'extra', 'ok'])
+})),
+  "slots": zod.array(zod.object({
+  "id": zod.string(),
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "date": zod.string().regex(generateCoverageWeekResponseAreasItemDaysItemSlotsItemDateRegExp),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "source": zod.enum(['engine', 'manual', 'custom']),
+  "status": zod.enum(['unfilled', 'assigned', 'published']),
+  "reason": zod.string().nullable()
+}))
+}))
+})),
+  "summary": zod.object({
+  "neededHours": zod.number().min(generateCoverageWeekResponseSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(generateCoverageWeekResponseSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(generateCoverageWeekResponseSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(generateCoverageWeekResponseSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(generateCoverageWeekResponseSummaryStartsByTimeItemCountMin)
+}))
+})
+})
+
+
+/**
+ * @summary Add a manual slot to a draft week
+ */
+export const addManualCoverageSlotPathWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+
+
+export const AddManualCoverageSlotParams = zod.object({
+  "weekStartDate": zod.coerce.string().regex(addManualCoverageSlotPathWeekStartDateRegExp)
+})
+
+export const addManualCoverageSlotBodyDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const addManualCoverageSlotBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const AddManualCoverageSlotBody = zod.object({
+  "areaId": zod.string(),
+  "date": zod.string().regex(addManualCoverageSlotBodyDateRegExp),
+  "startTime": zod.string().regex(addManualCoverageSlotBodyStartTimeRegExp)
+})
+
+export const addManualCoverageSlotResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const addManualCoverageSlotResponseAreasItemSummaryNeededHoursMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemSummaryRosteredHoursMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemSummarySlotCountMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const addManualCoverageSlotResponseAreasItemDaysItemWeekdayMax = 7;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemHourMin = 0;
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemHourMax = 23;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemShortMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin = 0;
+
+export const addManualCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const addManualCoverageSlotResponseSummaryNeededHoursMin = 0;
+
+export const addManualCoverageSlotResponseSummaryRosteredHoursMin = 0;
+
+export const addManualCoverageSlotResponseSummaryEfficiencyPercentMin = 0;
+
+export const addManualCoverageSlotResponseSummarySlotCountMin = 0;
+
+export const addManualCoverageSlotResponseSummaryStartsByTimeItemCountMin = 0;
+
+
+
+export const AddManualCoverageSlotResponse = zod.object({
+  "weekId": zod.string().nullable(),
+  "weekStartDate": zod.string().regex(addManualCoverageSlotResponseWeekStartDateRegExp),
+  "status": zod.union([zod.literal('draft'),zod.literal('published'),zod.literal(null)]).nullable(),
+  "generated": zod.boolean(),
+  "areas": zod.array(zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(addManualCoverageSlotResponseAreasItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(addManualCoverageSlotResponseAreasItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(addManualCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(addManualCoverageSlotResponseAreasItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(addManualCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "days": zod.array(zod.object({
+  "date": zod.string().regex(addManualCoverageSlotResponseAreasItemDaysItemDateRegExp),
+  "weekday": zod.int().min(1).max(addManualCoverageSlotResponseAreasItemDaysItemWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(addManualCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(addManualCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(addManualCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemHoursItemHourMin).max(addManualCoverageSlotResponseAreasItemDaysItemHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "demand": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin),
+  "covered": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin),
+  "short": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemHoursItemShortMin),
+  "extra": zod.int().min(addManualCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin),
+  "status": zod.enum(['short', 'extra', 'ok'])
+})),
+  "slots": zod.array(zod.object({
+  "id": zod.string(),
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "date": zod.string().regex(addManualCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "source": zod.enum(['engine', 'manual', 'custom']),
+  "status": zod.enum(['unfilled', 'assigned', 'published']),
+  "reason": zod.string().nullable()
+}))
+}))
+})),
+  "summary": zod.object({
+  "neededHours": zod.number().min(addManualCoverageSlotResponseSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(addManualCoverageSlotResponseSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(addManualCoverageSlotResponseSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(addManualCoverageSlotResponseSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(addManualCoverageSlotResponseSummaryStartsByTimeItemCountMin)
+}))
+})
+})
+
+
+/**
+ * @summary Change a draft slot's start time
+ */
+export const UpdateCoverageSlotParams = zod.object({
+  "slotId": zod.coerce.string()
+})
+
+export const updateCoverageSlotBodyStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const UpdateCoverageSlotBody = zod.object({
+  "startTime": zod.string().regex(updateCoverageSlotBodyStartTimeRegExp)
+})
+
+export const updateCoverageSlotResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateCoverageSlotResponseAreasItemSummaryNeededHoursMin = 0;
+
+export const updateCoverageSlotResponseAreasItemSummaryRosteredHoursMin = 0;
+
+export const updateCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin = 0;
+
+export const updateCoverageSlotResponseAreasItemSummarySlotCountMin = 0;
+
+export const updateCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateCoverageSlotResponseAreasItemDaysItemWeekdayMax = 7;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemHourMin = 0;
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemHourMax = 23;
+
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemShortMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin = 0;
+
+export const updateCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const updateCoverageSlotResponseSummaryNeededHoursMin = 0;
+
+export const updateCoverageSlotResponseSummaryRosteredHoursMin = 0;
+
+export const updateCoverageSlotResponseSummaryEfficiencyPercentMin = 0;
+
+export const updateCoverageSlotResponseSummarySlotCountMin = 0;
+
+export const updateCoverageSlotResponseSummaryStartsByTimeItemCountMin = 0;
+
+
+
+export const UpdateCoverageSlotResponse = zod.object({
+  "weekId": zod.string().nullable(),
+  "weekStartDate": zod.string().regex(updateCoverageSlotResponseWeekStartDateRegExp),
+  "status": zod.union([zod.literal('draft'),zod.literal('published'),zod.literal(null)]).nullable(),
+  "generated": zod.boolean(),
+  "areas": zod.array(zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(updateCoverageSlotResponseAreasItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(updateCoverageSlotResponseAreasItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(updateCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(updateCoverageSlotResponseAreasItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(updateCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "days": zod.array(zod.object({
+  "date": zod.string().regex(updateCoverageSlotResponseAreasItemDaysItemDateRegExp),
+  "weekday": zod.int().min(1).max(updateCoverageSlotResponseAreasItemDaysItemWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(updateCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(updateCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(updateCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemHoursItemHourMin).max(updateCoverageSlotResponseAreasItemDaysItemHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "demand": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin),
+  "covered": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin),
+  "short": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemHoursItemShortMin),
+  "extra": zod.int().min(updateCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin),
+  "status": zod.enum(['short', 'extra', 'ok'])
+})),
+  "slots": zod.array(zod.object({
+  "id": zod.string(),
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "date": zod.string().regex(updateCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "source": zod.enum(['engine', 'manual', 'custom']),
+  "status": zod.enum(['unfilled', 'assigned', 'published']),
+  "reason": zod.string().nullable()
+}))
+}))
+})),
+  "summary": zod.object({
+  "neededHours": zod.number().min(updateCoverageSlotResponseSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(updateCoverageSlotResponseSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(updateCoverageSlotResponseSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(updateCoverageSlotResponseSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(updateCoverageSlotResponseSummaryStartsByTimeItemCountMin)
+}))
+})
+})
+
+
+/**
+ * @summary Delete a slot from a draft week
+ */
+export const DeleteCoverageSlotParams = zod.object({
+  "slotId": zod.coerce.string()
+})
+
+export const deleteCoverageSlotResponseWeekStartDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const deleteCoverageSlotResponseAreasItemSummaryNeededHoursMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemSummaryRosteredHoursMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemSummarySlotCountMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const deleteCoverageSlotResponseAreasItemDaysItemWeekdayMax = 7;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemHourMin = 0;
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemHourMax = 23;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemShortMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin = 0;
+
+export const deleteCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp = new RegExp('^\\d{4}-\\d{2}-\\d{2}$');
+export const deleteCoverageSlotResponseSummaryNeededHoursMin = 0;
+
+export const deleteCoverageSlotResponseSummaryRosteredHoursMin = 0;
+
+export const deleteCoverageSlotResponseSummaryEfficiencyPercentMin = 0;
+
+export const deleteCoverageSlotResponseSummarySlotCountMin = 0;
+
+export const deleteCoverageSlotResponseSummaryStartsByTimeItemCountMin = 0;
+
+
+
+export const DeleteCoverageSlotResponse = zod.object({
+  "weekId": zod.string().nullable(),
+  "weekStartDate": zod.string().regex(deleteCoverageSlotResponseWeekStartDateRegExp),
+  "status": zod.union([zod.literal('draft'),zod.literal('published'),zod.literal(null)]).nullable(),
+  "generated": zod.boolean(),
+  "areas": zod.array(zod.object({
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(deleteCoverageSlotResponseAreasItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(deleteCoverageSlotResponseAreasItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(deleteCoverageSlotResponseAreasItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(deleteCoverageSlotResponseAreasItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(deleteCoverageSlotResponseAreasItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "days": zod.array(zod.object({
+  "date": zod.string().regex(deleteCoverageSlotResponseAreasItemDaysItemDateRegExp),
+  "weekday": zod.int().min(1).max(deleteCoverageSlotResponseAreasItemDaysItemWeekdayMax),
+  "dayName": zod.string(),
+  "opensAt": zod.string(),
+  "closesAt": zod.string(),
+  "closed": zod.boolean(),
+  "summary": zod.object({
+  "neededHours": zod.number().min(deleteCoverageSlotResponseAreasItemDaysItemSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(deleteCoverageSlotResponseAreasItemDaysItemSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(deleteCoverageSlotResponseAreasItemDaysItemSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemSummaryStartsByTimeItemCountMin)
+}))
+}),
+  "hours": zod.array(zod.object({
+  "hour": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemHoursItemHourMin).max(deleteCoverageSlotResponseAreasItemDaysItemHoursItemHourMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "demand": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemHoursItemDemandMin),
+  "covered": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemHoursItemCoveredMin),
+  "short": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemHoursItemShortMin),
+  "extra": zod.int().min(deleteCoverageSlotResponseAreasItemDaysItemHoursItemExtraMin),
+  "status": zod.enum(['short', 'extra', 'ok'])
+})),
+  "slots": zod.array(zod.object({
+  "id": zod.string(),
+  "areaId": zod.string(),
+  "areaName": zod.string(),
+  "date": zod.string().regex(deleteCoverageSlotResponseAreasItemDaysItemSlotsItemDateRegExp),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "source": zod.enum(['engine', 'manual', 'custom']),
+  "status": zod.enum(['unfilled', 'assigned', 'published']),
+  "reason": zod.string().nullable()
+}))
+}))
+})),
+  "summary": zod.object({
+  "neededHours": zod.number().min(deleteCoverageSlotResponseSummaryNeededHoursMin),
+  "rosteredHours": zod.number().min(deleteCoverageSlotResponseSummaryRosteredHoursMin),
+  "efficiencyPercent": zod.number().min(deleteCoverageSlotResponseSummaryEfficiencyPercentMin),
+  "slotCount": zod.int().min(deleteCoverageSlotResponseSummarySlotCountMin),
+  "startsByTime": zod.array(zod.object({
+  "startTime": zod.string(),
+  "count": zod.int().min(deleteCoverageSlotResponseSummaryStartsByTimeItemCountMin)
+}))
+})
 })
 
 

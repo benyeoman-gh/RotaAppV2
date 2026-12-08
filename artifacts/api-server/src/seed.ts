@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import {
   areasTable,
+  coverageDemandDefaultTable,
   db,
   openingHoursTable,
   permissionsTable,
@@ -184,6 +185,50 @@ const settings = {
   contractedFirstPriority: false,
   contractedHoursPresets: [10, 20, 30, 40],
   weekStarts: "Monday",
+  shiftLengthHours: 8,
+  paidBreakMinutes: 30,
+  minRestHours: 11,
+  minDaysOffPerWeek: 2,
+};
+
+const demandProfiles = {
+  restaurantWeekday: [
+    { start: 7, end: 10, people: 3 },
+    { start: 10, end: 12, people: 3 },
+    { start: 12, end: 15, people: 7 },
+    { start: 15, end: 18, people: 3 },
+    { start: 18, end: 22, people: 7 },
+    { start: 22, end: 23, people: 3 },
+  ],
+  restaurantSaturday: [
+    { start: 7, end: 10, people: 3 },
+    { start: 10, end: 12, people: 4 },
+    { start: 12, end: 15, people: 9 },
+    { start: 15, end: 18, people: 4 },
+    { start: 18, end: 22, people: 9 },
+    { start: 22, end: 23, people: 3 },
+  ],
+  restaurantSunday: [
+    { start: 7, end: 10, people: 3 },
+    { start: 10, end: 12, people: 4 },
+    { start: 12, end: 16, people: 10 },
+    { start: 16, end: 20, people: 4 },
+  ],
+  barMonThu: [
+    { start: 7, end: 11, people: 2 },
+    { start: 11, end: 17, people: 3 },
+    { start: 17, end: 23, people: 5 },
+  ],
+  barFriSat: [
+    { start: 7, end: 11, people: 2 },
+    { start: 11, end: 17, people: 4 },
+    { start: 17, end: 23, people: 7 },
+  ],
+  barSunday: [
+    { start: 7, end: 11, people: 2 },
+    { start: 11, end: 17, people: 5 },
+    { start: 17, end: 20, people: 3 },
+  ],
 };
 
 async function seed(): Promise<void> {
@@ -305,6 +350,50 @@ async function seed(): Promise<void> {
           .onConflictDoNothing();
       }
     }
+
+    const coverageDemandRows: Array<{
+      areaId: string;
+      weekday: number;
+      hour: number;
+      peopleNeeded: number;
+    }> = [];
+    for (let weekday = 1; weekday <= 7; weekday += 1) {
+      const restaurantProfile =
+        weekday === 7
+          ? demandProfiles.restaurantSunday
+          : weekday === 6
+            ? demandProfiles.restaurantSaturday
+            : demandProfiles.restaurantWeekday;
+      const barProfile =
+        weekday === 7
+          ? demandProfiles.barSunday
+          : weekday >= 5
+            ? demandProfiles.barFriSat
+            : demandProfiles.barMonThu;
+      for (const [areaName, profile] of [
+        ["Restaurant", restaurantProfile],
+        ["Bar", barProfile],
+      ] as const) {
+        const areaId = areaIds.get(areaName);
+        if (!areaId) throw new Error(`Missing seeded area ${areaName}`);
+        const closingHour = weekday === 7 ? 20 : 23;
+        for (let hour = 7; hour < closingHour; hour += 1) {
+          const profileRow = profile.find(
+            (row) => hour >= row.start && hour < row.end,
+          );
+          coverageDemandRows.push({
+            areaId,
+            weekday,
+            hour,
+            peopleNeeded: profileRow?.people ?? 0,
+          });
+        }
+      }
+    }
+    await tx
+      .insert(coverageDemandDefaultTable)
+      .values(coverageDemandRows)
+      .onConflictDoNothing();
 
     for (const [key, value] of Object.entries(settings)) {
       await tx

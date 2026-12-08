@@ -20,4 +20,18 @@ export interface Settings {
   /** @items.minimum 0 */
   contractedHoursPresets: number[];
   weekStarts: SettingsWeekStarts;
+  /**
+     * @minimum 1
+     * @maximum 24
+     */
+  shiftLengthHours: number;
+  /** @minimum 0 */
+  paidBreakMinutes: number;
+  /** @minimum 0 */
+  minRestHours: number;
+  /**
+     * @minimum 0
+     * @maximum 7
+     */
+  minDaysOffPerWeek: number;
 }

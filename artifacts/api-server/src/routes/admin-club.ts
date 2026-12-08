@@ -285,6 +285,10 @@ async function getCurrentSettings() {
     contractedFirstPriority: values.contractedFirstPriority,
     contractedHoursPresets: values.contractedHoursPresets,
     weekStarts: values.weekStarts,
+    shiftLengthHours: values.shiftLengthHours,
+    paidBreakMinutes: values.paidBreakMinutes,
+    minRestHours: values.minRestHours,
+    minDaysOffPerWeek: values.minDaysOffPerWeek,
   });
 }
 

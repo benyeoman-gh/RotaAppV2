@@ -4,6 +4,7 @@
 
 - Build only the foundations requested in Phase 1. Future rota and shift workflows remain placeholders.
 - The supplied brief does not name phases 2–12; those entries remain unscoped in the backlog rather than inventing requirements.
+- The separately supplied Phase 3A brief authorizes only coverage demand editing, draft shift-slot generation, and coverage results. All other later-phase workflows remain out of scope.
 
 ## Authentication
 
@@ -24,3 +25,13 @@
 - Weekday values use Monday = 1 through Sunday = 7.
 - Store UK local opening times as `HH:mm`; rota weeks start Monday and the app's intended time zone is `Europe/London`.
 - Test accounts, example contact details, and initial settings are development-only; seed operations preserve existing data.
+
+## Phase 3A coverage
+
+- Shift defaults are 8 paid hours, a 30-minute informational break, 11 minimum rest hours, and two minimum days off. The break does not reduce paid or rostered shift hours.
+- Hourly demand uses whole-hour buckets. Coverage calculations and manual shift starts require opening, closing, and start times on whole-hour boundaries; reject other boundaries rather than silently misaligning demand.
+- Until pattern, leave, availability, and blocked-day data exists, weekly generation supplies zero fixed custom-shift cover. The pure engine still accepts fixed cover so its behavior can be tested and reused later.
+- Recalculation in a draft week deletes and replaces only `engine` slots. It preserves `manual` and `custom` slots. Published weeks reject regeneration and manual edits.
+- Week dates are ISO calendar dates that start on Monday. Demand overrides attach to the actual date for each weekday in that week.
+- Needed hours equal the sum of hourly demand. Rostered hours include the full duration of every engine/manual/custom slot. Efficiency is needed divided by rostered hours; when rostered hours are zero, report 0% to avoid division by zero.
+- Managers and Supervisors use the existing `build_rota` permission for coverage editing and draft slot changes. Staff assignments and publish actions remain out of scope.
