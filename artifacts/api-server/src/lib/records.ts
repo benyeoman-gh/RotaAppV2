@@ -197,6 +197,8 @@ export async function listTeamMemberRecords() {
     if (row.roleName) member.roles.push(row.roleName);
     members.set(row.userId, member);
   }
-  return [...members.values()];
+  return [...members.values()].filter(
+    (member) => !member.roles.includes("Administrator"),
+  );
 }
 

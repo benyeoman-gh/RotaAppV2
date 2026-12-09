@@ -1,0 +1,43 @@
+full_name,email,role,contract_type,contracted_hours,home_team,approved_areas,shift_type,usual_pattern,set_shifts,under_18,overtime_entitled,postcode,phone
+Oliver Ashworth,oliver.ashworth@phylliscourt.test,Manager,Contracted,40,Restaurant,Restaurant;Bar;Management,Standard,,,No,Yes,RG9 1AA,07700 900200
+Isla Bramley,isla.bramley@phylliscourt.test,Manager,Contracted,40,Restaurant,Restaurant;Bar;Management,Standard,,,No,Yes,RG9 2HT,07700 900201
+Harry Carver,harry.carver@phylliscourt.test,Manager,Contracted,40,Bar,Restaurant;Bar;Management,Standard,,,No,Yes,RG9 1BH,07700 900202
+Ava Dunmore,ava.dunmore@phylliscourt.test,Supervisor,Contracted,40,Bar,Restaurant;Bar;Management,Standard,Mon 10:00 Bar|Tue 07:00 Bar|Wed 08:00 Bar|Thu 13:00 Bar|Fri 13:00 Bar,,No,Yes,RG9 4AA,07700 900203
+George Ellwood,george.ellwood@phylliscourt.test,Supervisor,Contracted,40,Restaurant,Restaurant;Bar;Management,Standard,Wed 08:00 Restaurant|Thu 10:00 Restaurant|Fri 08:00 Restaurant|Sat 15:00 Restaurant|Sun 10:00 Restaurant,,No,Yes,RG9 5AA,07700 900204
+Mia Fairley,mia.fairley@phylliscourt.test,Supervisor,Contracted,40,Bar,Restaurant;Bar;Management,Standard,Mon 07:00 Bar|Tue 08:00 Bar|Fri 10:00 Bar|Sat 07:00 Bar|Sun 11:00 Bar,,No,Yes,SL7 1AA,07700 900205
+Noah Gaskell,noah.gaskell@phylliscourt.test,Supervisor,Contracted,40,Restaurant,Restaurant;Management,Standard,Mon 09:00 Restaurant|Tue 11:00 Restaurant|Wed 13:00 Restaurant|Thu 09:00 Restaurant|Fri 15:00 Restaurant,,No,Yes,SL7 2AA,07700 900206
+Grace Hadley,grace.hadley@phylliscourt.test,Supervisor,Contracted,40,Restaurant,Restaurant;Management,Standard,Mon 08:00 Restaurant|Tue 11:00 Restaurant|Wed 15:00 Restaurant|Sat 09:00 Restaurant|Sun 07:00 Restaurant,,No,Yes,SL8 5AA,07700 900207
+Leo Ingram,leo.ingram@phylliscourt.test,Supervisor,Contracted,35,Restaurant,Restaurant;Management,Fixed shifts,,Tue 07:00-14:00 Restaurant|Wed 07:00-14:00 Restaurant|Thu 07:00-14:00 Restaurant|Fri 07:00-14:00 Restaurant|Sat 07:00-14:00 Restaurant,No,Yes,RG10 8AA,07700 900208
+Freya Jessop,freya.jessop@phylliscourt.test,Supervisor,Contracted,16,Bar,Bar;Management,Fixed shifts,,Fri 08:00-16:00 Bar|Sun 07:00-15:00 Bar,No,Yes,RG4 7AA,07700 900209
+Oscar Kendrick,oscar.kendrick@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Mon 07:00 Restaurant|Tue 10:00 Restaurant|Wed 14:00 Restaurant|Thu 15:00 Restaurant|Fri 13:00 Restaurant,,No,Yes,HP14 3AA,07700 900210
+Lily Lowther,lily.lowther@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Wed 12:00 Restaurant|Thu 14:00 Restaurant|Fri 14:00 Restaurant|Sat 12:00 Restaurant|Sun 09:00 Restaurant,,No,Yes,RG9 3AA,07700 900211
+Charlie Marsden,charlie.marsden@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant;Bar,Standard,Fri 10:00 Restaurant|Sat 09:00 Restaurant|Sun 12:00 Restaurant|Mon 10:00 Restaurant|Tue 08:00 Restaurant,,No,Yes,OX49 5AA,07700 900212
+Ella Norbury,ella.norbury@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Tue 11:00 Restaurant|Wed 15:00 Restaurant|Thu 14:00 Restaurant|Fri 12:00 Restaurant|Sat 14:00 Restaurant,,No,Yes,RG10 9AA,07700 900213
+Alfie Oakley,alfie.oakley@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Sat 11:00 Restaurant|Sun 11:00 Restaurant|Mon 08:00 Restaurant|Tue 08:00 Restaurant|Wed 15:00 Restaurant,,No,Yes,SL6 1AA,07700 900214
+Poppy Pennington,poppy.pennington@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Mon 13:00 Restaurant|Tue 09:00 Restaurant|Wed 12:00 Restaurant|Thu 09:00 Restaurant|Fri 14:00 Restaurant,,No,Yes,RG9 1AA,07700 900215
+Evie Quayle,evie.quayle@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Wed 12:00 Restaurant|Thu 12:00 Restaurant|Fri 12:00 Restaurant|Sat 14:00 Restaurant|Sun 11:00 Restaurant,,No,Yes,RG9 2HT,07700 900216
+Archie Radcliffe,archie.radcliffe@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant;Bar,Standard,Fri 08:00 Restaurant|Sat 07:00 Restaurant|Sun 12:00 Restaurant|Mon 11:00 Restaurant|Tue 14:00 Restaurant,,No,Yes,RG9 1BH,07700 900217
+Ruby Sutton,ruby.sutton@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Tue 11:00 Restaurant|Wed 13:00 Restaurant|Thu 12:00 Restaurant|Fri 07:00 Restaurant|Sat 14:00 Restaurant,,No,Yes,RG9 4AA,07700 900218
+James Thornbury,james.thornbury@phylliscourt.test,Staff,Contracted,40,Restaurant,Restaurant,Standard,Sat 10:00 Restaurant|Sun 09:00 Restaurant|Mon 09:00 Restaurant|Tue 10:00 Restaurant|Wed 13:00 Restaurant,,No,Yes,RG9 5AA,07700 900219
+Chloe Underwood,chloe.underwood@phylliscourt.test,Staff,Contracted,32,Restaurant,Restaurant,Standard,Thu 13:00 Restaurant|Fri 12:00 Restaurant|Sat 13:00 Restaurant|Sun 08:00 Restaurant,,No,Yes,SL7 1AA,07700 900220
+Freddie Vickers,freddie.vickers@phylliscourt.test,Staff,Contracted,30,Restaurant,Restaurant,Standard,Fri 09:00 Restaurant|Sat 08:00 Restaurant|Sun 08:00 Restaurant,,No,Yes,SL7 2AA,07700 900221
+Daisy Whitlock,daisy.whitlock@phylliscourt.test,Staff,Contracted,24,Restaurant,Restaurant,Standard,Mon 09:00 Restaurant|Wed 10:00 Restaurant|Fri 10:00 Restaurant,,No,Yes,SL8 5AA,07700 900222
+Arthur Yardley,arthur.yardley@phylliscourt.test,Staff,Contracted,8,Restaurant,Restaurant,Standard,Sat 07:00 Restaurant,,No,Yes,RG10 8AA,07700 900223
+Millie Ainsworth,millie.ainsworth@phylliscourt.test,Staff,Contracted,4,Restaurant,Restaurant,Short shifts,,Sun 12:00-16:00 Restaurant,No,Yes,RG4 7AA,07700 900224
+Theo Blakemore,theo.blakemore@phylliscourt.test,Staff,Contracted,40,Bar,Bar,Standard,Fri 14:00 Bar|Sat 09:00 Bar|Sun 09:00 Bar|Mon 11:00 Bar|Tue 07:00 Bar,,No,Yes,HP14 3AA,07700 900225
+Rosie Crossley,rosie.crossley@phylliscourt.test,Staff,Contracted,40,Bar,Bar;Restaurant,Standard,Tue 09:00 Bar|Wed 13:00 Bar|Thu 15:00 Bar|Fri 12:00 Bar|Sat 12:00 Bar,,No,Yes,RG9 3AA,07700 900226
+Max Darnell,max.darnell@phylliscourt.test,Staff,Contracted,40,Bar,Bar,Standard,Sat 15:00 Bar|Sun 10:00 Bar|Mon 13:00 Bar|Tue 13:00 Bar|Wed 13:00 Bar,,No,Yes,OX49 5AA,07700 900227
+Lucy Eastwood,lucy.eastwood@phylliscourt.test,Staff,Contracted,40,Bar,Bar,Standard,Mon 08:00 Bar|Tue 10:00 Bar|Wed 14:00 Bar|Thu 09:00 Bar|Fri 08:00 Bar,,No,Yes,RG10 9AA,07700 900228
+Ethan Fenwick,ethan.fenwick@phylliscourt.test,Staff,Contracted,40,Bar,Bar,Standard,Wed 12:00 Bar|Thu 07:00 Bar|Fri 08:00 Bar|Sat 07:00 Bar|Sun 11:00 Bar,,No,Yes,SL6 1AA,07700 900229
+Samuel Garside,samuel.garside@phylliscourt.test,Staff,Contracted,40,Bar,Bar,Standard,Fri 08:00 Bar|Sat 10:00 Bar|Sun 11:00 Bar|Mon 13:00 Bar|Tue 09:00 Bar,,No,Yes,RG9 1AA,07700 900230
+Phoebe Holloway,phoebe.holloway@phylliscourt.test,Staff,Contracted,32,Bar,Bar,Standard,Wed 11:00 Bar|Thu 12:00 Bar|Fri 12:00 Bar|Sat 14:00 Bar,,No,Yes,RG9 2HT,07700 900231
+Joshua Ibbotson,joshua.ibbotson@phylliscourt.test,Staff,Contracted,24,Bar,Bar,Standard,Fri 08:00 Bar|Sat 08:00 Bar|Sun 10:00 Bar,,No,Yes,RG9 1BH,07700 900232
+Imogen Jardine,imogen.jardine@phylliscourt.test,Staff,Contracted,20,Bar,Bar,Fixed shifts,,Mon 08:00-13:00 Bar|Wed 08:00-13:00 Bar|Thu 08:00-13:00 Bar|Fri 08:00-13:00 Bar,No,Yes,RG9 4AA,07700 900233
+Lucas Kingsley,lucas.kingsley@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant;Bar,Standard,,,No,No,RG9 5AA,07700 900234
+Hannah Langford,hannah.langford@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant,Standard,,,No,No,SL7 1AA,07700 900235
+Isaac Mowbray,isaac.mowbray@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant,Standard,,,No,No,SL7 2AA,07700 900236
+Matilda Nettleton,matilda.nettleton@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant;Bar,Standard,,,No,No,SL8 5AA,07700 900237
+Reuben Oldfield,reuben.oldfield@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant,Standard,,,Yes,No,RG10 8AA,07700 900238
+Florence Prescott,florence.prescott@phylliscourt.test,Staff,Casual,,Restaurant,Restaurant,Standard,,,No,No,RG4 7AA,07700 900239
+Toby Rowntree,toby.rowntree@phylliscourt.test,Staff,Casual,,Bar,Bar,Standard,,,No,No,HP14 3AA,07700 900240
+Esme Stanhope,esme.stanhope@phylliscourt.test,Staff,Casual,,Bar,Bar,Standard,,,No,No,RG9 3AA,07700 900241

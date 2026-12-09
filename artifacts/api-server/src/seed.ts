@@ -1,11 +1,13 @@
-import { eq } from "drizzle-orm";
+import { eq, inArray, like } from "drizzle-orm";
 import {
+  authSessionsTable,
   areasTable,
   coverageDemandDefaultTable,
   db,
   openingHoursTable,
   permissionsTable,
   rolePermissionsTable,
+  rotaWeeksTable,
   rolesTable,
   settingsTable,
   setShiftsTable,
@@ -16,8 +18,16 @@ import {
   usersTable,
   pool,
 } from "@workspace/db";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { coverageData } from "./lib/coverage-data";
 import { hashPassword } from "./lib/passwords";
 import { logger } from "./lib/logger";
+import {
+  validateSetShiftRows,
+  validateUsualPatternRows,
+} from "./lib/staff-scheduling";
+import { parseMirrorTeamCsv, type MirrorTeamPerson } from "./lib/mirror-team";
 
 if (process.env.NODE_ENV === "production") {
   throw new Error("Test accounts cannot be seeded in production.");
@@ -104,98 +114,9 @@ const rolePermissionIds: Record<string, string[]> = {
   ],
 };
 
-type ContractType = "contracted" | "casual";
-interface SeedAccount {
-  email: string;
-  fullName: string;
-  roleIds: string[];
-  contractType: ContractType;
-  contractedHoursPerWeek: number | null;
-  overtimeEntitled: boolean;
-  phoneSuffix: string;
-  areas: string[];
-  homeArea: string | null;
-  shiftType: "standard" | "fixed" | "short";
-}
-
-const seedAccounts: SeedAccount[] = [
-  {
-    email: "admin@phylliscourt.test",
-    fullName: "Alex Administrator",
-    roleIds: ["administrator"],
-    contractType: "contracted",
-    contractedHoursPerWeek: 40,
-    overtimeEntitled: true,
-    phoneSuffix: "001",
-    areas: ["Management"],
-    homeArea: null,
-    shiftType: "standard",
-  },
-  {
-    email: "manager@phylliscourt.test",
-    fullName: "Morgan Manager",
-    roleIds: ["manager", "staff"],
-    contractType: "contracted",
-    contractedHoursPerWeek: 40,
-    overtimeEntitled: false,
-    phoneSuffix: "002",
-    areas: ["Restaurant", "Management"],
-    homeArea: "Restaurant",
-    shiftType: "standard",
-  },
-  {
-    email: "supervisor1@phylliscourt.test",
-    fullName: "Taylor Supervisor",
-    roleIds: ["supervisor"],
-    contractType: "contracted",
-    contractedHoursPerWeek: 40,
-    overtimeEntitled: true,
-    phoneSuffix: "003",
-    areas: ["Bar", "Management"],
-    homeArea: "Bar",
-    shiftType: "standard",
-  },
-  {
-    email: "supervisor2@phylliscourt.test",
-    fullName: "Jordan Supervisor",
-    roleIds: ["supervisor"],
-    contractType: "contracted",
-    contractedHoursPerWeek: 40,
-    overtimeEntitled: true,
-    phoneSuffix: "004",
-    areas: ["Restaurant", "Management"],
-    homeArea: "Restaurant",
-    shiftType: "standard",
-  },
-  ...[10, 20, 24, 30].map((hours, index) => ({
-    email: `contracted${index + 1}@phylliscourt.test`,
-    fullName: `Staff Contracted ${hours}`,
-    roleIds: ["staff"],
-    contractType: "contracted" as const,
-    contractedHoursPerWeek: hours,
-    overtimeEntitled: true,
-    phoneSuffix: `10${index}`,
-    areas: index === 0
-      ? ["Bar", "Restaurant"]
-      : index % 2 === 0
-        ? ["Bar"]
-        : ["Restaurant"],
-    homeArea: index === 2 ? "Bar" : "Restaurant",
-    shiftType: index === 0 ? "short" as const : index === 3 ? "fixed" as const : "standard" as const,
-  })),
-  ...[1, 2, 3, 4].map((number, index) => ({
-    email: `casual${number}@phylliscourt.test`,
-    fullName: `Staff Casual ${number}`,
-    roleIds: ["staff"],
-    contractType: "casual" as const,
-    contractedHoursPerWeek: null,
-    overtimeEntitled: false,
-    phoneSuffix: `20${index}`,
-    areas: index % 2 === 0 ? ["Restaurant"] : ["Bar"],
-    homeArea: index % 2 === 0 ? "Restaurant" : "Bar",
-    shiftType: "standard" as const,
-  })),
-];
+const mirrorCsvPath = fileURLToPath(
+  new URL("../../../docs/seed/mirror-team.csv", import.meta.url),
+);
 
 const settings = {
   weeklyHoursCap: 40,
@@ -210,6 +131,28 @@ const settings = {
   minRestHours: 11,
   minDaysOffPerWeek: 2,
 };
+
+function nextMondayStartDate(now = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+  const part = (type: string) => parts.find((value) => value.type === type)?.value;
+  const date = new Date(
+    `${part("year")}-${part("month")}-${part("day")}T00:00:00.000Z`,
+  );
+  const weekday = date.getUTCDay();
+  date.setUTCDate(date.getUTCDate() + ((8 - weekday) % 7 || 7));
+  return date.toISOString().slice(0, 10);
+}
+
+function rolesForPerson(person: MirrorTeamPerson): string[] {
+  if (person.role === "Manager") return ["manager", "staff"];
+  if (person.role === "Supervisor") return ["supervisor"];
+  return ["staff"];
+}
 
 const demandProfiles = {
   restaurantWeekday: [
@@ -252,8 +195,23 @@ const demandProfiles = {
 };
 
 async function seed(): Promise<void> {
-  const accountIds = new Map<string, string>();
   const areaIds = new Map<string, string>();
+  const people = parseMirrorTeamCsv(await readFile(mirrorCsvPath, "utf8"));
+  const adminEmail = "admin@phylliscourt.test";
+  if (people.some((person) => person.email === adminEmail)) {
+    throw new Error("The mirror-team CSV must not replace the Administrator account.");
+  }
+  const coverageWeekStartDate = nextMondayStartDate();
+  const [existingCoverageWeek] = await db
+    .select({ status: rotaWeeksTable.status })
+    .from(rotaWeeksTable)
+    .where(eq(rotaWeeksTable.weekStartDate, coverageWeekStartDate))
+    .limit(1);
+  if (existingCoverageWeek?.status === "published") {
+    throw new Error(
+      `Cannot seed mirror-team accounts because coverage week ${coverageWeekStartDate} is already published.`,
+    );
+  }
 
   await db.transaction(async (tx) => {
     for (const role of roleDefinitions) {
@@ -297,149 +255,6 @@ async function seed(): Promise<void> {
         .values({ id, name })
         .onConflictDoNothing();
       areaIds.set(name, id);
-    }
-
-    for (const account of seedAccounts) {
-      const passwordHash = await hashPassword(TEST_PASSWORD);
-      await tx
-        .insert(usersTable)
-        .values({
-          email: account.email,
-          passwordHash,
-          active: true,
-        })
-        .onConflictDoUpdate({
-          target: usersTable.email,
-          set: { passwordHash, active: true },
-        });
-
-      const [user] = await tx
-        .select({ id: usersTable.id })
-        .from(usersTable)
-        .where(eq(usersTable.email, account.email));
-      if (!user) {
-        throw new Error(`Unable to seed test user ${account.email}`);
-      }
-      accountIds.set(account.email, user.id);
-
-      await tx
-        .insert(staffProfilesTable)
-        .values({
-          userId: user.id,
-          fullName: account.fullName,
-          phone: `07700 900${account.phoneSuffix}`,
-          postcode: "ZZ1 1ZZ",
-          address: "1 Example Street, Testville",
-          emergencyContactName: "Example Contact",
-          emergencyContactPhone: "07700 900099",
-          under18: false,
-          contractType: account.contractType,
-          contractedHoursPerWeek: account.contractedHoursPerWeek,
-          overtimeEntitled: account.overtimeEntitled,
-          homeAreaId: account.homeArea
-            ? areaIds.get(account.homeArea) ?? null
-            : null,
-          shiftType: account.shiftType,
-        })
-        .onConflictDoNothing({ target: staffProfilesTable.userId });
-      if (account.homeArea) {
-        const [profile] = await tx
-          .select({
-            homeAreaId: staffProfilesTable.homeAreaId,
-            shiftType: staffProfilesTable.shiftType,
-          })
-          .from(staffProfilesTable)
-          .where(eq(staffProfilesTable.userId, user.id));
-        if (profile?.homeAreaId == null) {
-          await tx
-            .update(staffProfilesTable)
-            .set({
-              homeAreaId: areaIds.get(account.homeArea),
-              shiftType: account.shiftType,
-            })
-            .where(eq(staffProfilesTable.userId, user.id));
-        }
-      }
-      if (account.roleIds.includes("manager")) {
-        await tx
-          .update(staffProfilesTable)
-          .set({
-            contractType: "contracted",
-            contractedHoursPerWeek: 40,
-            overtimeEntitled: false,
-          })
-          .where(eq(staffProfilesTable.userId, user.id));
-      }
-
-      for (const roleId of account.roleIds) {
-        await tx
-          .insert(userRolesTable)
-          .values({ userId: user.id, roleId })
-          .onConflictDoNothing();
-      }
-      for (const areaName of account.areas) {
-        const areaId = areaIds.get(areaName);
-        if (!areaId) throw new Error(`Unknown seeded area: ${areaName}`);
-        await tx
-          .insert(staffAreaApprovalsTable)
-          .values({ userId: user.id, areaId })
-          .onConflictDoNothing();
-      }
-    }
-
-    const patternFixtures = [
-      { email: "supervisor1@phylliscourt.test", days: [1, 2, 3, 4, 5], startTime: "07:00", area: "Bar" },
-      { email: "supervisor2@phylliscourt.test", days: [1, 2, 3, 4, 5], startTime: "09:00", area: "Restaurant" },
-      { email: "contracted2@phylliscourt.test", days: [1, 3], startTime: "07:00", area: "Restaurant" },
-      { email: "contracted3@phylliscourt.test", days: [2, 4, 6], startTime: "08:00", area: "Bar" },
-    ];
-    for (const fixture of patternFixtures) {
-      const userId = accountIds.get(fixture.email);
-      const areaId = areaIds.get(fixture.area);
-      if (!userId || !areaId) throw new Error(`Missing pattern fixture account ${fixture.email}`);
-      await tx
-        .insert(usualPatternsTable)
-        .values(
-          fixture.days.map((weekday) => ({
-            userId,
-            weekday,
-            startTime: fixture.startTime,
-            areaId,
-          })),
-        )
-        .onConflictDoNothing();
-    }
-
-    const setShiftFixtures = [
-      ...[1, 3, 4, 5].map((weekday) => ({
-        email: "contracted4@phylliscourt.test",
-        weekday,
-        startTime: "08:00",
-        endTime: "13:00",
-        area: "Restaurant",
-      })),
-      ...[6, 7].map((weekday) => ({
-        email: "contracted1@phylliscourt.test",
-        weekday,
-        startTime: "12:00",
-        endTime: "16:00",
-        area: "Restaurant",
-      })),
-    ];
-    for (const fixture of setShiftFixtures) {
-      const userId = accountIds.get(fixture.email);
-      const areaId = areaIds.get(fixture.area);
-      if (!userId || !areaId) throw new Error(`Missing set-shift fixture account ${fixture.email}`);
-      await tx
-        .insert(setShiftsTable)
-        .values({
-          userId,
-          weekday: fixture.weekday,
-          startTime: fixture.startTime,
-          endTime: fixture.endTime,
-          areaId,
-        })
-        .onConflictDoNothing();
     }
 
     for (const areaId of areaIds.values()) {
@@ -524,9 +339,259 @@ async function seed(): Promise<void> {
     }
   });
 
+  const openings = await db
+    .select({
+      areaId: openingHoursTable.areaId,
+      weekday: openingHoursTable.weekday,
+      opensAt: openingHoursTable.opensAt,
+      closesAt: openingHoursTable.closesAt,
+      closed: openingHoursTable.closed,
+    })
+    .from(openingHoursTable)
+    .where(inArray(openingHoursTable.areaId, [...areaIds.values()]));
+
+  const validationProblems: string[] = [];
+  const validatedPeople = people.map((person) => {
+    const areaIdFor = (name: string, field: string) => {
+      const id = areaIds.get(name);
+      if (!id) validationProblems.push(`${person.fullName} (${person.email}) ${field}: unknown area "${name}".`);
+      return id ?? "";
+    };
+    const approvedAreaIds = person.approvedAreas.map((name) =>
+      areaIdFor(name, "approved_areas"),
+    );
+    const usualPatterns = person.usualPatterns.map((row) => ({
+      weekday: row.weekday,
+      startTime: row.startTime,
+      areaId: areaIdFor(row.areaName, "usual_pattern"),
+    }));
+    const setShifts = person.setShifts.map((row) => ({
+      weekday: row.weekday,
+      startTime: row.startTime,
+      endTime: row.endTime,
+      areaId: areaIdFor(row.areaName, "set_shifts"),
+    }));
+    const usualPatternError = validateUsualPatternRows({
+      rows: usualPatterns,
+      shiftType: person.shiftType,
+      contractType: person.contractType,
+      isManager: person.role === "Manager",
+      approvedAreaIds,
+      openings,
+    });
+    const setShiftError = validateSetShiftRows({
+      rows: setShifts,
+      shiftType: person.shiftType,
+      approvedAreaIds,
+      openings,
+    });
+    if (usualPatternError) {
+      validationProblems.push(
+        `${person.fullName} (${person.email}) usual_pattern: ${usualPatternError}`,
+      );
+    }
+    if (setShiftError) {
+      validationProblems.push(
+        `${person.fullName} (${person.email}) set_shifts: ${setShiftError}`,
+      );
+    }
+    return { person, approvedAreaIds, usualPatterns, setShifts };
+  });
+  if (validationProblems.length > 0) {
+    throw new Error(
+      `Mirror-team validation failed; no staff records were changed:\n${validationProblems
+        .map((problem) => `- ${problem}`)
+        .join("\n")}`,
+    );
+  }
+
+  const passwordHash = await hashPassword(TEST_PASSWORD);
+  await db.transaction(async (tx) => {
+    const [administrator] = await tx
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, adminEmail))
+      .limit(1);
+    if (!administrator) {
+      const [createdAdmin] = await tx
+        .insert(usersTable)
+        .values({
+          email: adminEmail,
+          passwordHash,
+          active: true,
+        })
+        .returning({ id: usersTable.id });
+      if (!createdAdmin) throw new Error("Unable to create the initial Administrator account.");
+      await tx.insert(staffProfilesTable).values({
+        userId: createdAdmin.id,
+        fullName: "Alex Administrator",
+        phone: "07700 900001",
+        postcode: "ZZ1 1ZZ",
+        address: "1 Example Street, Testville",
+        emergencyContactName: "Example Contact",
+        emergencyContactPhone: "07700 900099",
+        under18: false,
+        contractType: "contracted",
+        contractedHoursPerWeek: 40,
+        overtimeEntitled: true,
+        homeAreaId: null,
+        shiftType: "standard",
+      });
+      await tx.insert(userRolesTable).values({
+        userId: createdAdmin.id,
+        roleId: "administrator",
+      });
+      const managementAreaId = areaIds.get("Management");
+      if (!managementAreaId) throw new Error("Missing seeded Management area.");
+      await tx.insert(staffAreaApprovalsTable).values({
+        userId: createdAdmin.id,
+        areaId: managementAreaId,
+      });
+    }
+
+    const importedEmails = new Set(people.map((person) => person.email));
+    const oldTestUsers = await tx
+      .select({ id: usersTable.id, email: usersTable.email })
+      .from(usersTable)
+      .where(like(usersTable.email, "%@phylliscourt.test"));
+    const deactivateIds = oldTestUsers
+      .filter(
+        (user) =>
+          user.email !== adminEmail && !importedEmails.has(user.email),
+      )
+      .map((user) => user.id);
+    if (deactivateIds.length > 0) {
+      await tx
+        .update(usersTable)
+        .set({ active: false })
+        .where(inArray(usersTable.id, deactivateIds));
+      await tx
+        .delete(authSessionsTable)
+        .where(inArray(authSessionsTable.userId, deactivateIds));
+    }
+
+    for (const { person, approvedAreaIds, usualPatterns, setShifts } of validatedPeople) {
+      await tx
+        .insert(usersTable)
+        .values({
+          email: person.email,
+          passwordHash,
+          active: true,
+        })
+        .onConflictDoUpdate({
+          target: usersTable.email,
+          set: { passwordHash, active: true },
+        });
+      const [user] = await tx
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.email, person.email))
+        .limit(1);
+      if (!user) throw new Error(`Unable to seed test user ${person.email}.`);
+
+      await tx
+        .delete(authSessionsTable)
+        .where(eq(authSessionsTable.userId, user.id));
+      await tx
+        .insert(staffProfilesTable)
+        .values({
+          userId: user.id,
+          fullName: person.fullName,
+          phone: person.phone,
+          postcode: person.postcode,
+          address: null,
+          emergencyContactName: null,
+          emergencyContactPhone: null,
+          under18: person.under18,
+          contractType: person.contractType,
+          contractedHoursPerWeek: person.contractedHoursPerWeek,
+          overtimeEntitled: person.overtimeEntitled,
+          homeAreaId: areaIds.get(person.homeArea) ?? null,
+          shiftType: person.shiftType,
+          updatedAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: staffProfilesTable.userId,
+          set: {
+            fullName: person.fullName,
+            phone: person.phone,
+            postcode: person.postcode,
+            address: null,
+            emergencyContactName: null,
+            emergencyContactPhone: null,
+            under18: person.under18,
+            contractType: person.contractType,
+            contractedHoursPerWeek: person.contractedHoursPerWeek,
+            overtimeEntitled: person.overtimeEntitled,
+            homeAreaId: areaIds.get(person.homeArea) ?? null,
+            shiftType: person.shiftType,
+            updatedAt: new Date(),
+          },
+        });
+
+      await tx.delete(userRolesTable).where(eq(userRolesTable.userId, user.id));
+      await tx.insert(userRolesTable).values(
+        rolesForPerson(person).map((roleId) => ({
+          userId: user.id,
+          roleId,
+        })),
+      );
+
+      await tx
+        .delete(staffAreaApprovalsTable)
+        .where(eq(staffAreaApprovalsTable.userId, user.id));
+      await tx.insert(staffAreaApprovalsTable).values(
+        approvedAreaIds.map((areaId) => ({ userId: user.id, areaId })),
+      );
+
+      await tx
+        .delete(usualPatternsTable)
+        .where(eq(usualPatternsTable.userId, user.id));
+      if (usualPatterns.length > 0) {
+        await tx.insert(usualPatternsTable).values(
+          usualPatterns.map((row) => ({ ...row, userId: user.id })),
+        );
+      }
+
+      await tx
+        .delete(setShiftsTable)
+        .where(eq(setShiftsTable.userId, user.id));
+      if (setShifts.length > 0) {
+        await tx.insert(setShiftsTable).values(
+          setShifts.map((row) => ({ ...row, userId: user.id })),
+        );
+      }
+    }
+  });
+
+  const coverageWeek = await coverageData.generateCoverageWeek(
+    coverageWeekStartDate,
+  );
+  const customSetShiftCount = coverageWeek.areas
+    .flatMap((area) => area.days)
+    .flatMap((day) => day.slots)
+    .filter(
+      (slot) =>
+        slot.source === "custom" && slot.reason?.startsWith("set_shift:"),
+    ).length;
+  const expectedSetShiftCount = validatedPeople.reduce(
+    (count, item) => count + item.setShifts.length,
+    0,
+  );
+  if (customSetShiftCount !== expectedSetShiftCount) {
+    throw new Error(
+      `Coverage generated ${customSetShiftCount} set-shift slots; expected ${expectedSetShiftCount}.`,
+    );
+  }
+
   logger.info(
-    { accountCount: accountIds.size, areaCount: areaIds.size },
-    "Rota app V2 test data seeded",
+    {
+      accountCount: people.length,
+      areaCount: areaIds.size,
+      coverageWeekStartDate,
+      customSetShiftCount,
+    },
+    "Rota app V2 mirror test team seeded",
   );
 }
 

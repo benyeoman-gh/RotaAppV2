@@ -2,29 +2,88 @@
 
 ## Development-only test accounts
 
-All accounts use the password `RotaTest!2026`. These are fictional seed accounts for the development database only. The credentials are visible in this public source repository; the seed command refuses to create them in production.
+All accounts use `RotaTest!2026`. These are fictional seed accounts for the development database only. The seed command refuses to run in production.
 
-| Role / profile | Email | Password |
+### Administrator
+
+| Email | Password |
+| --- | --- |
+| `admin@phylliscourt.test` | `RotaTest!2026` |
+
+### Managers (3)
+
+| Name | Email | Password |
 | --- | --- | --- |
-| Administrator | `admin@phylliscourt.test` | `RotaTest!2026` |
-| Manager + Staff | `manager@phylliscourt.test` | `RotaTest!2026` |
-| Supervisor 1 | `supervisor1@phylliscourt.test` | `RotaTest!2026` |
-| Supervisor 2 | `supervisor2@phylliscourt.test` | `RotaTest!2026` |
-| Contracted, 10 hours | `contracted1@phylliscourt.test` | `RotaTest!2026` |
-| Contracted, 20 hours | `contracted2@phylliscourt.test` | `RotaTest!2026` |
-| Contracted, 24 hours | `contracted3@phylliscourt.test` | `RotaTest!2026` |
-| Contracted, 30 hours | `contracted4@phylliscourt.test` | `RotaTest!2026` |
-| Casual 1 | `casual1@phylliscourt.test` | `RotaTest!2026` |
-| Casual 2 | `casual2@phylliscourt.test` | `RotaTest!2026` |
-| Casual 3 | `casual3@phylliscourt.test` | `RotaTest!2026` |
-| Casual 4 | `casual4@phylliscourt.test` | `RotaTest!2026` |
+| Oliver Ashworth | `oliver.ashworth@phylliscourt.test` | `RotaTest!2026` |
+| Isla Bramley | `isla.bramley@phylliscourt.test` | `RotaTest!2026` |
+| Harry Carver | `harry.carver@phylliscourt.test` | `RotaTest!2026` |
+
+### Supervisors (7)
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Ava Dunmore | `ava.dunmore@phylliscourt.test` | `RotaTest!2026` |
+| George Ellwood | `george.ellwood@phylliscourt.test` | `RotaTest!2026` |
+| Mia Fairley | `mia.fairley@phylliscourt.test` | `RotaTest!2026` |
+| Noah Gaskell | `noah.gaskell@phylliscourt.test` | `RotaTest!2026` |
+| Grace Hadley | `grace.hadley@phylliscourt.test` | `RotaTest!2026` |
+| Leo Ingram | `leo.ingram@phylliscourt.test` | `RotaTest!2026` |
+| Freya Jessop | `freya.jessop@phylliscourt.test` | `RotaTest!2026` |
+
+### Restaurant – Permanent (15)
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Oscar Kendrick | `oscar.kendrick@phylliscourt.test` | `RotaTest!2026` |
+| Lily Lowther | `lily.lowther@phylliscourt.test` | `RotaTest!2026` |
+| Charlie Marsden | `charlie.marsden@phylliscourt.test` | `RotaTest!2026` |
+| Ella Norbury | `ella.norbury@phylliscourt.test` | `RotaTest!2026` |
+| Alfie Oakley | `alfie.oakley@phylliscourt.test` | `RotaTest!2026` |
+| Poppy Pennington | `poppy.pennington@phylliscourt.test` | `RotaTest!2026` |
+| Evie Quayle | `evie.quayle@phylliscourt.test` | `RotaTest!2026` |
+| Archie Radcliffe | `archie.radcliffe@phylliscourt.test` | `RotaTest!2026` |
+| Ruby Sutton | `ruby.sutton@phylliscourt.test` | `RotaTest!2026` |
+| James Thornbury | `james.thornbury@phylliscourt.test` | `RotaTest!2026` |
+| Chloe Underwood | `chloe.underwood@phylliscourt.test` | `RotaTest!2026` |
+| Freddie Vickers | `freddie.vickers@phylliscourt.test` | `RotaTest!2026` |
+| Daisy Whitlock | `daisy.whitlock@phylliscourt.test` | `RotaTest!2026` |
+| Arthur Yardley | `arthur.yardley@phylliscourt.test` | `RotaTest!2026` |
+| Millie Ainsworth | `millie.ainsworth@phylliscourt.test` | `RotaTest!2026` |
+
+### Restaurant – Casual (6)
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Lucas Kingsley | `lucas.kingsley@phylliscourt.test` | `RotaTest!2026` |
+| Hannah Langford | `hannah.langford@phylliscourt.test` | `RotaTest!2026` |
+| Isaac Mowbray | `isaac.mowbray@phylliscourt.test` | `RotaTest!2026` |
+| Matilda Nettleton | `matilda.nettleton@phylliscourt.test` | `RotaTest!2026` |
+| Reuben Oldfield | `reuben.oldfield@phylliscourt.test` | `RotaTest!2026` |
+| Florence Prescott | `florence.prescott@phylliscourt.test` | `RotaTest!2026` |
+
+### Bar (11)
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Theo Blakemore | `theo.blakemore@phylliscourt.test` | `RotaTest!2026` |
+| Rosie Crossley | `rosie.crossley@phylliscourt.test` | `RotaTest!2026` |
+| Max Darnell | `max.darnell@phylliscourt.test` | `RotaTest!2026` |
+| Lucy Eastwood | `lucy.eastwood@phylliscourt.test` | `RotaTest!2026` |
+| Ethan Fenwick | `ethan.fenwick@phylliscourt.test` | `RotaTest!2026` |
+| Samuel Garside | `samuel.garside@phylliscourt.test` | `RotaTest!2026` |
+| Phoebe Holloway | `phoebe.holloway@phylliscourt.test` | `RotaTest!2026` |
+| Joshua Ibbotson | `joshua.ibbotson@phylliscourt.test` | `RotaTest!2026` |
+| Imogen Jardine | `imogen.jardine@phylliscourt.test` | `RotaTest!2026` |
+| Toby Rowntree | `toby.rowntree@phylliscourt.test` | `RotaTest!2026` |
+| Esme Stanhope | `esme.stanhope@phylliscourt.test` | `RotaTest!2026` |
 
 ## Phase 1 verification
 
 - [x] Run `pnpm --filter @workspace/db run push` against the development database.
 - [x] Run `pnpm --filter @workspace/api-server run seed` against the development database.
 - [x] Sign in as Administrator through the Replit browser preview.
-- [ ] Sign in to all 12 test accounts using Expo Go.
+- [x] Sign in and out through the API with all 42 mirror-team accounts.
+- [ ] Inspect sign-in and authenticated screens in Expo Go.
 - [ ] Staff accounts see Home, My Shifts, Rota, Requests, Insights, and Profile; they do not see Admin.
 - [ ] Supervisor and Manager accounts see the same non-admin navigation; Manager also has the Staff role.
 - [ ] Administrator can open each Admin section.
@@ -78,9 +137,22 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 - [x] Confirm a Staff user can read their own fixed set shifts through Profile.
 - [x] Confirm a five-hour Short shift, a 16:00 Standard start, and a Manager contract change away from 40 hours are rejected by the API.
 - [x] Generate and regenerate a week; Restaurant Monday shows the seeded 08:00–13:00 Fixed shift as `custom` cover without duplicating it.
-- [x] Run scheduling and coverage unit tests; all 10 tests pass.
+- [x] Run scheduling, coverage, and mirror-CSV unit tests; all 15 tests pass.
 - [ ] As a Manager, test a quick-pick and typed contract value such as 12, then save a profile.
 - [ ] As a Manager, create and edit set shifts and usual patterns in the signed-in mobile UI.
 - [x] Exercise administrator account creation, temporary-password sign-in, deactivation, session revocation, and rejection of a later login through the API.
 - [x] Confirm activity logs contain before and after values for employment, set-shift, pattern, account creation, and deactivation API changes.
 - [ ] Inspect the signed-in Team, staff-detail, Profile, and Users screens and large-text behavior in Expo Go.
+
+## Phase 2b — Mirror test team
+
+- [x] Copy the supplied 42-person CSV byte-for-byte to `docs/seed/mirror-team.csv`.
+- [x] Run usual-pattern and set-shift validation for all 42 imported people before changing staff records.
+- [x] Preserve the Administrator account; deactivate old non-Administrator test accounts and revoke their sessions.
+- [x] Show 42 staff in the Managers (3), Supervisors (7), Restaurant – Permanent (15), Restaurant – Casual (6), and Bar (11) groups.
+- [x] Confirm the 40-hour profile has a five-day pattern and “40 of 40 contracted hours”.
+- [x] Confirm the 30-hour profile has a three-day, 24-hour pattern and “24 of 30 contracted hours”.
+- [x] Confirm the Fixed Bar profile has Mon/Wed/Thu/Fri 08:00–13:00 shifts.
+- [x] Confirm the Short-shift profile has Sun 12:00–16:00.
+- [x] Recalculate next week’s draft coverage and verify all fixed/short set shifts appear as custom cover.
+- [x] Run the API tests and type checks.

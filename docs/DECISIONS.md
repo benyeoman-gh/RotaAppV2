@@ -10,7 +10,7 @@
 
 - Use administrator-created email/password accounts with server-side password hashing. Replit Auth uses individual Replit identities and does not fit the required seeded club accounts.
 - Issue opaque session tokens, store only token hashes in PostgreSQL, and store the mobile token in Expo SecureStore. Public sign-up is not provided.
-- The development seed command refuses to run when `NODE_ENV=production`. Re-running it resets only the seeded accounts' known test passwords and active status; profile and app settings are preserved.
+- The development seed command refuses to run when `NODE_ENV=production`. The mirror-team import preserves the Administrator and shared settings, replaces each CSV staff profile and schedule on rerun, and deactivates prior non-Administrator `phylliscourt.test` accounts with their sessions revoked.
 - The Expo development client uses `REPLIT_DEV_DOMAIN` as the API base; `REPLIT_EXPO_DEV_DOMAIN` remains the Metro/Expo host.
 
 ## Permissions and personal data
@@ -36,3 +36,9 @@
 - Week dates are ISO calendar dates that start on Monday. Demand overrides attach to the actual date for each weekday in that week.
 - Needed hours equal the sum of hourly demand. Rostered hours include the full duration of every engine/manual/custom slot. Efficiency is needed divided by rostered hours; when rostered hours are zero, report 0% to avoid division by zero.
 - Managers and Supervisors use the existing `build_rota` permission for coverage editing and draft slot changes. Staff assignments and publish actions remain out of scope.
+
+## Phase 2b mirror team
+
+- Seed the 42 fictional CSV records only in development. Validate every usual pattern and set shift against the configured opening hours before changing staff records; fail the seed with the person, field, and validator reason if any schedule is invalid.
+- Keep the existing Administrator account unchanged and out of the Team member listing. Replace imported staff roles, contact/employment details, area approvals, usual patterns, and set shifts from the CSV; deactivate other old test accounts and revoke their sessions.
+- Regenerate the next Monday-start draft coverage week after import so Fixed and Short shifts appear as existing custom cover. Do not alter a published week.

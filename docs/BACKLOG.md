@@ -20,6 +20,7 @@ Phase 2 and Phase 3A are now scoped by their separate briefs. Keep other phases 
 | Phase | Status | Scope |
 | --- | --- | --- |
 | 2 | Implementation complete; signed-in Expo acceptance pending | Staff contracts, teams, set shifts, usual patterns, account creation/deactivation, and set-shift coverage |
+| 2b | Import and API verification complete; signed-in Expo acceptance pending | Re-runnable CSV seed for 42 fictional staff, with validated schedules and next-week custom coverage |
 | 3 | Phase 3A complete | Coverage demand and draft coverage tools; remaining Phase 3 scope not provided |
 | 4 | Not started | Not provided in supplied plan |
 | 5 | Not started | Not provided in supplied plan |
