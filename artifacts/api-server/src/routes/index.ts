@@ -5,6 +5,7 @@ import authRouter from "./auth";
 import coverageRouter from "./coverage";
 import healthRouter from "./health";
 import profileRouter from "./profile";
+import rotaRouter from "./rota";
 import teamRouter from "./team";
 
 const router: IRouter = Router();
@@ -15,6 +16,7 @@ router.use(profileRouter);
 router.use(teamRouter);
 router.use(adminAccessRouter);
 router.use(adminClubRouter);
+router.use(rotaRouter);
 router.use(coverageRouter);
 
 export default router;

@@ -169,5 +169,7 @@ All accounts use `RotaTest!2026`. These are fictional seed accounts for the deve
 - [x] Confirm preserved manual assignments count toward a person’s rest and weekly-hour limits.
 - [x] Development acceptance for 2026-12-14: 136 assigned slots, 12/12 set-shift owners, 1 Short / 30 On target / 1 Over, 31 unfilled, 0 surplus, and 0 supervisor gaps; rebuilding stayed stable.
 - [x] Run assignment-engine tests for order, area approvals, ownership, daily and weekly limits, rest on both week boundaries, and the UK spring clock change.
-- [x] Run all 29 API tests and the full workspace typecheck.
+- [x] Run all 30 API tests and the full workspace typecheck.
 - [ ] Inspect the signed-in rota grid, hours panel, accessible colour legend, and larger text in Expo Go.
+- [x] Confirm `/rota/settings` returns only its six planning fields to Manager, Supervisor, and Staff with `view_rota`; Staff without `view_rota` receives 403.
+- [x] Confirm Manager receives 403 for both `/admin/settings` methods, then logs in as Oliver, calculates the 14 December week, and builds it successfully.

@@ -18,6 +18,7 @@
 - Status: implementation complete; the 42-person development API acceptance passed. Signed-in mobile-screen acceptance remains pending.
 - Scope: draft-only assignment of contracted Standard staff and set-shift owners; week grid by team; contracted-hours checks; supervisor warnings; labelled surplus shifts.
 - Managers and Casuals are not auto-assigned. Manual placement, publishing, and later Phase 3 work remain out of scope.
+- Rota planning reads its limited settings through `/rota/settings`; Administrator settings remain protected by `manage_settings`.
 
 ## Phases 2–12
 

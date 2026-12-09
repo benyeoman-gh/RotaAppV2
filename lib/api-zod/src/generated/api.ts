@@ -897,6 +897,33 @@ export const UpdateSettingsResponse = zod.object({
 
 
 /**
+ * @summary Get the limited settings needed to plan a rota
+ */
+
+export const getRotaSettingsResponseContractedHoursPresetsItemMin = 0;
+
+export const getRotaSettingsResponseShiftLengthHoursMax = 24;
+
+export const getRotaSettingsResponsePaidBreakMinutesMin = 0;
+
+export const getRotaSettingsResponseMinRestHoursMin = 0;
+
+export const getRotaSettingsResponseMinDaysOffPerWeekMin = 0;
+export const getRotaSettingsResponseMinDaysOffPerWeekMax = 7;
+
+
+
+export const GetRotaSettingsResponse = zod.object({
+  "weeklyHoursCap": zod.number().min(1),
+  "contractedHoursPresets": zod.array(zod.number().min(getRotaSettingsResponseContractedHoursPresetsItemMin)),
+  "shiftLengthHours": zod.int().min(1).max(getRotaSettingsResponseShiftLengthHoursMax),
+  "paidBreakMinutes": zod.int().min(getRotaSettingsResponsePaidBreakMinutesMin),
+  "minRestHours": zod.number().min(getRotaSettingsResponseMinRestHoursMin),
+  "minDaysOffPerWeek": zod.int().min(getRotaSettingsResponseMinDaysOffPerWeekMin).max(getRotaSettingsResponseMinDaysOffPerWeekMax)
+})
+
+
+/**
  * @summary List areas that support coverage demand
  */
 export const ListCoverageAreasResponseItem = zod.object({

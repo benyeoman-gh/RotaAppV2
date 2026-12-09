@@ -50,3 +50,8 @@
 - Keep `shift_slots.reason` for the set-shift link and store the displayed assignment label separately. Generated surplus uses source `surplus`.
 - A draft build resets and recreates only auto-generated assignments and surplus shifts, preserves set-shift ownership and manual slots, rejects published weeks, and writes an activity-log entry.
 - Neighboring-week assigned shifts are passed to the pure assignment engine as commitments. Recalculating coverage clears the built marker and generated surplus before a new draft build.
+
+## Rota planning settings access
+
+- Rota planning clients read only the planning fields through `GET /rota/settings`, available to users with `build_rota` or `view_rota`. Its response contains the weekly hours cap, contracted-hours presets, shift length, paid break, minimum rest, and minimum days off.
+- Keep both `GET /admin/settings` and `PUT /admin/settings` restricted to `manage_settings`; do not expose unrelated administration settings through the rota endpoint.

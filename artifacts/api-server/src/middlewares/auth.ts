@@ -64,6 +64,24 @@ export function requirePermission(permissionId: string): RequestHandler {
   };
 }
 
+export function requireAnyPermission(permissionIds: string[]): RequestHandler {
+  if (permissionIds.length === 0) {
+    throw new Error("At least one permission is required.");
+  }
+  return (_req, res, next): void => {
+    const authContext = res.locals.authContext as AuthContext | null;
+    if (!authContext) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    if (!permissionIds.some((permissionId) => authContext.permissions.includes(permissionId))) {
+      res.status(403).json({ error: "Permission denied" });
+      return;
+    }
+    next();
+  };
+}
+
 export function getAuthContext(res: Response): AuthContext | null {
   return (res.locals.authContext as AuthContext | null) ?? null;
 }

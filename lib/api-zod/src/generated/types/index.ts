@@ -47,6 +47,7 @@ export * from './rolePermissionsInput';
 export * from './rolesPermissionsResponse';
 export * from './roleWithPermissions';
 export * from './rotaReview';
+export * from './rotaSettings';
 export * from './rotaStaffHours';
 export * from './rotaStaffHoursStatus';
 export * from './rotaStaffHoursTeamGroup';

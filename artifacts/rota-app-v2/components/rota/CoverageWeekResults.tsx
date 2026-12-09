@@ -8,7 +8,7 @@ import {
   useDeleteCoverageSlot,
   useGenerateCoverageWeek,
   useGetCoverageWeek,
-  useGetSettings,
+  useGetRotaSettings,
   useUpdateCoverageSlot,
 } from "@workspace/api-client-react";
 import {
@@ -179,7 +179,7 @@ export default function CoverageWeekResults({
   const query = useGetCoverageWeek(weekStartDate, {
     query: { enabled: validWeek },
   });
-  const settingsQuery = useGetSettings();
+  const settingsQuery = useGetRotaSettings();
   const build = useBuildCoverageWeek();
   const generate = useGenerateCoverageWeek();
   const addSlot = useAddManualCoverageSlot();

@@ -361,6 +361,27 @@ export interface Settings {
   minDaysOffPerWeek: number;
 }
 
+export interface RotaSettings {
+  /** @minimum 1 */
+  weeklyHoursCap: number;
+  /** @items.minimum 0 */
+  contractedHoursPresets: number[];
+  /**
+     * @minimum 1
+     * @maximum 24
+     */
+  shiftLengthHours: number;
+  /** @minimum 0 */
+  paidBreakMinutes: number;
+  /** @minimum 0 */
+  minRestHours: number;
+  /**
+     * @minimum 0
+     * @maximum 7
+     */
+  minDaysOffPerWeek: number;
+}
+
 /**
  * @pattern ^\d{4}-\d{2}-\d{2}$
  */

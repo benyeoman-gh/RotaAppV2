@@ -49,6 +49,7 @@ import type {
   RolePermissionsInput,
   RoleWithPermissions,
   RolesPermissionsResponse,
+  RotaSettings,
   SessionGrant,
   SetShiftsInput,
   Settings,
@@ -2528,6 +2529,107 @@ export const useUpdateSettings = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getUpdateSettingsMutationOptions(options), queryClient);
     }
+
+export const getGetRotaSettingsUrl = () => {
+
+
+
+
+  return `/api/rota/settings`
+}
+
+/**
+ * @summary Get the limited settings needed to plan a rota
+ */
+export const getRotaSettings = async ( options?: Parameters<typeof customFetch>[1]): Promise<RotaSettings> => {
+
+  return customFetch<RotaSettings>(getGetRotaSettingsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRotaSettingsQueryKey = () => {
+    return [
+    `/api/rota/settings`
+    ] as const;
+    }
+
+
+export const getGetRotaSettingsQueryOptions = <TData = Awaited<ReturnType<typeof getRotaSettings>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRotaSettingsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRotaSettings>>> = ({ signal }) => getRotaSettings({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetRotaSettingsQueryResult = NonNullable<Awaited<ReturnType<typeof getRotaSettings>>>
+export type GetRotaSettingsQueryError = ErrorType<ErrorResponse>
+
+
+export function useGetRotaSettings<TData = Awaited<ReturnType<typeof getRotaSettings>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRotaSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getRotaSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRotaSettings<TData = Awaited<ReturnType<typeof getRotaSettings>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getRotaSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getRotaSettings>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetRotaSettings<TData = Awaited<ReturnType<typeof getRotaSettings>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get the limited settings needed to plan a rota
+ */
+
+export function useGetRotaSettings<TData = Awaited<ReturnType<typeof getRotaSettings>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRotaSettings>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetRotaSettingsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getListCoverageAreasUrl = () => {
 
