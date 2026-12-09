@@ -61,8 +61,327 @@ export const LogoutResponse = zod.object({
 
 
 /**
+ * @summary List active staff for managers
+ */
+export const ListTeamMembersResponseItem = zod.object({
+  "userId": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "contractType": zod.enum(['contracted', 'casual']),
+  "contractedHoursPerWeek": zod.number().nullable(),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "roles": zod.array(zod.string())
+})
+export const ListTeamMembersResponse = zod.array(ListTeamMembersResponseItem)
+
+
+/**
+ * @summary List active areas available to staff managers
+ */
+export const ListTeamAreasResponseItem = zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})
+export const ListTeamAreasResponse = zod.array(ListTeamAreasResponseItem)
+
+
+/**
+ * @summary Get a staff record for managers
+ */
+export const GetTeamMemberParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const getTeamMemberResponseSetShiftsItemWeekdayMax = 7;
+
+export const getTeamMemberResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTeamMemberResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getTeamMemberResponseUsualPatternsItemWeekdayMax = 7;
+
+export const getTeamMemberResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const getTeamMemberResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const GetTeamMemberResponse = zod.object({
+  "userId": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "phone": zod.string().nullable(),
+  "postcode": zod.string(),
+  "address": zod.string().nullable(),
+  "emergencyContactName": zod.string().nullable(),
+  "emergencyContactPhone": zod.string().nullable(),
+  "under18": zod.boolean(),
+  "contractType": zod.enum(['contracted', 'casual']),
+  "contractedHoursPerWeek": zod.number().nullable(),
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getTeamMemberResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(getTeamMemberResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getTeamMemberResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getTeamMemberResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(getTeamMemberResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getTeamMemberResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Update a staff member's employment details
+ */
+export const UpdateTeamMemberParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const updateTeamMemberBodyContractedHoursPerWeekMin = 0;
+
+
+
+
+export const UpdateTeamMemberBody = zod.object({
+  "contractType": zod.enum(['contracted', 'casual']).optional(),
+  "contractedHoursPerWeek": zod.number().min(updateTeamMemberBodyContractedHoursPerWeekMin).nullish(),
+  "overtimeEntitled": zod.boolean().optional(),
+  "under18": zod.boolean().optional(),
+  "homeAreaId": zod.string().nullish(),
+  "approvedAreaIds": zod.array(zod.string()).min(1).optional(),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']).optional()
+})
+
+export const updateTeamMemberResponseSetShiftsItemWeekdayMax = 7;
+
+export const updateTeamMemberResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTeamMemberResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateTeamMemberResponseUsualPatternsItemWeekdayMax = 7;
+
+export const updateTeamMemberResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const updateTeamMemberResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const UpdateTeamMemberResponse = zod.object({
+  "userId": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "phone": zod.string().nullable(),
+  "postcode": zod.string(),
+  "address": zod.string().nullable(),
+  "emergencyContactName": zod.string().nullable(),
+  "emergencyContactPhone": zod.string().nullable(),
+  "under18": zod.boolean(),
+  "contractType": zod.enum(['contracted', 'casual']),
+  "contractedHoursPerWeek": zod.number().nullable(),
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(updateTeamMemberResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(updateTeamMemberResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(updateTeamMemberResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(updateTeamMemberResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(updateTeamMemberResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(updateTeamMemberResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Replace a fixed or short-shift staff member's set shifts
+ */
+export const ReplaceSetShiftsParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const replaceSetShiftsBodyShiftsItemWeekdayMax = 7;
+
+export const replaceSetShiftsBodyShiftsItemStartTimeRegExp = new RegExp('^(?:[01][0-9]|2[0-3]):(?:00|30)$');
+export const replaceSetShiftsBodyShiftsItemEndTimeRegExp = new RegExp('^(?:[01][0-9]|2[0-3]):(?:00|30)$');
+
+
+
+export const ReplaceSetShiftsBody = zod.object({
+  "shifts": zod.array(zod.object({
+  "weekday": zod.int().min(1).max(replaceSetShiftsBodyShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceSetShiftsBodyShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(replaceSetShiftsBodyShiftsItemEndTimeRegExp),
+  "areaId": zod.string().min(1)
+}))
+})
+
+export const replaceSetShiftsResponseSetShiftsItemWeekdayMax = 7;
+
+export const replaceSetShiftsResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const replaceSetShiftsResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const replaceSetShiftsResponseUsualPatternsItemWeekdayMax = 7;
+
+export const replaceSetShiftsResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const replaceSetShiftsResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const ReplaceSetShiftsResponse = zod.object({
+  "userId": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "phone": zod.string().nullable(),
+  "postcode": zod.string(),
+  "address": zod.string().nullable(),
+  "emergencyContactName": zod.string().nullable(),
+  "emergencyContactPhone": zod.string().nullable(),
+  "under18": zod.boolean(),
+  "contractType": zod.enum(['contracted', 'casual']),
+  "contractedHoursPerWeek": zod.number().nullable(),
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(replaceSetShiftsResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceSetShiftsResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(replaceSetShiftsResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(replaceSetShiftsResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceSetShiftsResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(replaceSetShiftsResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Replace a standard staff member's usual patterns
+ */
+export const ReplaceUsualPatternsParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const replaceUsualPatternsBodyPatternsItemWeekdayMax = 7;
+
+export const replaceUsualPatternsBodyPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+
+export const ReplaceUsualPatternsBody = zod.object({
+  "patterns": zod.array(zod.object({
+  "weekday": zod.int().min(1).max(replaceUsualPatternsBodyPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceUsualPatternsBodyPatternsItemStartTimeRegExp),
+  "areaId": zod.string().min(1)
+}))
+})
+
+export const replaceUsualPatternsResponseSetShiftsItemWeekdayMax = 7;
+
+export const replaceUsualPatternsResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const replaceUsualPatternsResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const replaceUsualPatternsResponseUsualPatternsItemWeekdayMax = 7;
+
+export const replaceUsualPatternsResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const replaceUsualPatternsResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
+export const ReplaceUsualPatternsResponse = zod.object({
+  "userId": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "phone": zod.string().nullable(),
+  "postcode": zod.string(),
+  "address": zod.string().nullable(),
+  "emergencyContactName": zod.string().nullable(),
+  "emergencyContactPhone": zod.string().nullable(),
+  "under18": zod.boolean(),
+  "contractType": zod.enum(['contracted', 'casual']),
+  "contractedHoursPerWeek": zod.number().nullable(),
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(replaceUsualPatternsResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceUsualPatternsResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(replaceUsualPatternsResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(replaceUsualPatternsResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(replaceUsualPatternsResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(replaceUsualPatternsResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
+})
+
+
+/**
  * @summary Get the signed-in user's own profile
  */
+export const getMyProfileResponseSetShiftsItemWeekdayMax = 7;
+
+export const getMyProfileResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getMyProfileResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getMyProfileResponseUsualPatternsItemWeekdayMax = 7;
+
+export const getMyProfileResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const getMyProfileResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
 export const GetMyProfileResponse = zod.object({
   "userId": zod.string(),
   "email": zod.email(),
@@ -75,7 +394,33 @@ export const GetMyProfileResponse = zod.object({
   "under18": zod.boolean(),
   "contractType": zod.enum(['contracted', 'casual']),
   "contractedHoursPerWeek": zod.number().nullable(),
-  "overtimeEntitled": zod.boolean()
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getMyProfileResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(getMyProfileResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getMyProfileResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getMyProfileResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(getMyProfileResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getMyProfileResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
 })
 
 
@@ -85,6 +430,16 @@ export const GetMyProfileResponse = zod.object({
 export const GetStaffProfileParams = zod.object({
   "userId": zod.coerce.string()
 })
+
+export const getStaffProfileResponseSetShiftsItemWeekdayMax = 7;
+
+export const getStaffProfileResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getStaffProfileResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const getStaffProfileResponseUsualPatternsItemWeekdayMax = 7;
+
+export const getStaffProfileResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const getStaffProfileResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
 
 export const GetStaffProfileResponse = zod.object({
   "userId": zod.string(),
@@ -98,7 +453,33 @@ export const GetStaffProfileResponse = zod.object({
   "under18": zod.boolean(),
   "contractType": zod.enum(['contracted', 'casual']),
   "contractedHoursPerWeek": zod.number().nullable(),
-  "overtimeEntitled": zod.boolean()
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getStaffProfileResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(getStaffProfileResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getStaffProfileResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(getStaffProfileResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(getStaffProfileResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(getStaffProfileResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
 })
 
 
@@ -120,6 +501,16 @@ export const UpdateStaffProfileBody = zod.object({
   "emergencyContactPhone": zod.string().nullish()
 })
 
+export const updateStaffProfileResponseSetShiftsItemWeekdayMax = 7;
+
+export const updateStaffProfileResponseSetShiftsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateStaffProfileResponseSetShiftsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):[0-5][0-9]$');
+export const updateStaffProfileResponseUsualPatternsItemWeekdayMax = 7;
+
+export const updateStaffProfileResponseUsualPatternsItemStartTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+export const updateStaffProfileResponseUsualPatternsItemEndTimeRegExp = new RegExp('^([01][0-9]|2[0-3]):00$');
+
+
 export const UpdateStaffProfileResponse = zod.object({
   "userId": zod.string(),
   "email": zod.email(),
@@ -132,7 +523,33 @@ export const UpdateStaffProfileResponse = zod.object({
   "under18": zod.boolean(),
   "contractType": zod.enum(['contracted', 'casual']),
   "contractedHoursPerWeek": zod.number().nullable(),
-  "overtimeEntitled": zod.boolean()
+  "overtimeEntitled": zod.boolean(),
+  "homeAreaId": zod.string().nullable(),
+  "homeAreaName": zod.string().nullable(),
+  "approvedAreas": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "retired": zod.boolean()
+})),
+  "shiftType": zod.enum(['standard', 'fixed', 'short']),
+  "setShifts": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(updateStaffProfileResponseSetShiftsItemWeekdayMax),
+  "startTime": zod.string().regex(updateStaffProfileResponseSetShiftsItemStartTimeRegExp),
+  "endTime": zod.string().regex(updateStaffProfileResponseSetShiftsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "usualPatterns": zod.array(zod.object({
+  "id": zod.string(),
+  "weekday": zod.int().min(1).max(updateStaffProfileResponseUsualPatternsItemWeekdayMax),
+  "startTime": zod.string().regex(updateStaffProfileResponseUsualPatternsItemStartTimeRegExp),
+  "endTime": zod.string().regex(updateStaffProfileResponseUsualPatternsItemEndTimeRegExp),
+  "areaId": zod.string(),
+  "areaName": zod.string()
+})),
+  "roles": zod.array(zod.string()),
+  "active": zod.boolean()
 })
 
 
@@ -144,9 +561,62 @@ export const ListUsersAndRolesResponseItem = zod.object({
   "email": zod.email(),
   "fullName": zod.string(),
   "roleIds": zod.array(zod.string()),
-  "roleNames": zod.array(zod.string())
+  "roleNames": zod.array(zod.string()),
+  "active": zod.boolean()
 })
 export const ListUsersAndRolesResponse = zod.array(ListUsersAndRolesResponseItem)
+
+
+/**
+ * @summary Create a staff account without public sign-up
+ */
+export const createAdminUserBodyFullNameMax = 200;
+
+export const createAdminUserBodyTemporaryPasswordMin = 12;
+export const createAdminUserBodyTemporaryPasswordMax = 128;
+
+export const createAdminUserBodyPostcodeMax = 20;
+
+
+
+
+export const CreateAdminUserBody = zod.object({
+  "fullName": zod.string().min(1).max(createAdminUserBodyFullNameMax),
+  "email": zod.email(),
+  "temporaryPassword": zod.string().min(createAdminUserBodyTemporaryPasswordMin).max(createAdminUserBodyTemporaryPasswordMax),
+  "postcode": zod.string().min(1).max(createAdminUserBodyPostcodeMax),
+  "roleIds": zod.array(zod.string()).min(1)
+})
+
+export const CreateAdminUserResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "roleIds": zod.array(zod.string()),
+  "roleNames": zod.array(zod.string()),
+  "active": zod.boolean()
+})
+
+
+/**
+ * @summary Activate or deactivate a staff account
+ */
+export const SetUserActiveParams = zod.object({
+  "userId": zod.coerce.string()
+})
+
+export const SetUserActiveBody = zod.object({
+  "active": zod.boolean()
+})
+
+export const SetUserActiveResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.email(),
+  "fullName": zod.string(),
+  "roleIds": zod.array(zod.string()),
+  "roleNames": zod.array(zod.string()),
+  "active": zod.boolean()
+})
 
 
 /**
@@ -165,7 +635,8 @@ export const SetUserRolesResponse = zod.object({
   "email": zod.email(),
   "fullName": zod.string(),
   "roleIds": zod.array(zod.string()),
-  "roleNames": zod.array(zod.string())
+  "roleNames": zod.array(zod.string()),
+  "active": zod.boolean()
 })
 
 

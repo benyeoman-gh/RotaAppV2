@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   boolean,
+  check,
   numeric,
   pgTable,
   timestamp,
@@ -28,6 +29,11 @@ export const staffProfilesTable = pgTable("staff_profiles", {
     mode: "number",
   }),
   overtimeEntitled: boolean("overtime_entitled").notNull().default(false),
+  homeAreaId: varchar("home_area_id", { length: 80 }).references(
+    () => areasTable.id,
+    { onDelete: "set null" },
+  ),
+  shiftType: varchar("shift_type", { length: 20 }).notNull().default("standard"),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -35,7 +41,16 @@ export const staffProfilesTable = pgTable("staff_profiles", {
     .notNull()
     .defaultNow()
     .$onUpdate(() => new Date()),
-});
+}, (table) => [
+  check(
+    "staff_profiles_contract_type_check",
+    sql`${table.contractType} in ('contracted', 'casual')`,
+  ),
+  check(
+    "staff_profiles_shift_type_check",
+    sql`${table.shiftType} in ('standard', 'fixed', 'short')`,
+  ),
+]);
 
 export const staffAreaApprovalsTable = pgTable(
   "staff_area_approvals",

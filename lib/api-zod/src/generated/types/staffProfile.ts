@@ -5,7 +5,11 @@
  * Phase 1 foundations API for Rota app V2
  * OpenAPI spec version: 0.1.0
  */
+import type { Area } from './area';
+import type { SetShift } from './setShift';
 import type { StaffProfileContractType } from './staffProfileContractType';
+import type { StaffProfileShiftType } from './staffProfileShiftType';
+import type { UsualPattern } from './usualPattern';
 
 export interface StaffProfile {
   userId: string;
@@ -25,4 +29,14 @@ export interface StaffProfile {
   /** @nullable */
   contractedHoursPerWeek: number | null;
   overtimeEntitled: boolean;
+  /** @nullable */
+  homeAreaId: string | null;
+  /** @nullable */
+  homeAreaName: string | null;
+  approvedAreas: Area[];
+  shiftType: StaffProfileShiftType;
+  setShifts: SetShift[];
+  usualPatterns: UsualPattern[];
+  roles: string[];
+  active: boolean;
 }

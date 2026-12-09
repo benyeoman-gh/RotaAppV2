@@ -12,4 +12,5 @@ export interface UserRoleSummary {
   fullName: string;
   roleIds: string[];
   roleNames: string[];
+  active: boolean;
 }

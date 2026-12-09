@@ -1,6 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import { Router, type IRouter } from "express";
 import {
+  CreateAdminUserBody,
+  CreateAdminUserResponse,
   ListRolesAndPermissionsResponse,
   ListUsersAndRolesResponse,
   SetRolePermissionsBody,
@@ -9,8 +11,12 @@ import {
   SetUserRolesBody,
   SetUserRolesParams,
   SetUserRolesResponse,
+  SetUserActiveBody,
+  SetUserActiveParams,
+  SetUserActiveResponse,
 } from "@workspace/api-zod";
 import {
+  authSessionsTable,
   activityLogTable,
   db,
   permissionsTable,
@@ -24,6 +30,7 @@ import {
   getAuthContext,
   requirePermission,
 } from "../middlewares/auth";
+import { hashPassword } from "../lib/passwords";
 
 const router: IRouter = Router();
 
@@ -33,6 +40,7 @@ async function getUserRoleSummary(userId: string) {
       id: usersTable.id,
       email: usersTable.email,
       fullName: staffProfilesTable.fullName,
+      active: usersTable.active,
     })
     .from(usersTable)
     .innerJoin(staffProfilesTable, eq(staffProfilesTable.userId, usersTable.id))
@@ -60,6 +68,7 @@ router.get(
         id: usersTable.id,
         email: usersTable.email,
         fullName: staffProfilesTable.fullName,
+        active: usersTable.active,
         roleId: rolesTable.id,
         roleName: rolesTable.name,
       })
@@ -75,6 +84,7 @@ router.get(
         id: string;
         email: string;
         fullName: string;
+        active: boolean;
         roleIds: string[];
         roleNames: string[];
       }
@@ -84,6 +94,7 @@ router.get(
         id: row.id,
         email: row.email,
         fullName: row.fullName,
+        active: row.active,
         roleIds: [],
         roleNames: [],
       };
@@ -95,6 +106,164 @@ router.get(
     }
 
     res.json(ListUsersAndRolesResponse.parse([...users.values()]));
+  },
+);
+
+router.post(
+  "/admin/users",
+  requirePermission("manage_users"),
+  async (req, res): Promise<void> => {
+    const body = CreateAdminUserBody.safeParse(req.body);
+    if (!body.success) {
+      res.status(400).json({ error: body.error.message });
+      return;
+    }
+    const actor = getAuthContext(res);
+    if (!actor) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+
+    const fullName = body.data.fullName.trim();
+    const email = body.data.email.trim().toLowerCase();
+    const postcode = body.data.postcode.trim();
+    const roleIds = [...new Set(body.data.roleIds)];
+    if (!fullName || !postcode || roleIds.length === 0) {
+      res.status(400).json({ error: "Name, postcode, and at least one role are required." });
+      return;
+    }
+    const validRoles = await db
+      .select({ id: rolesTable.id })
+      .from(rolesTable)
+      .where(inArray(rolesTable.id, roleIds));
+    if (validRoles.length !== roleIds.length) {
+      res.status(400).json({ error: "One or more role IDs are invalid." });
+      return;
+    }
+
+    const manager = roleIds.includes("manager");
+    const passwordHash = await hashPassword(body.data.temporaryPassword);
+    let userId: string;
+    try {
+      userId = await db.transaction(async (tx) => {
+        const [user] = await tx
+          .insert(usersTable)
+          .values({ email, passwordHash, active: true })
+          .returning({ id: usersTable.id });
+        if (!user) throw new Error("Could not create the staff account.");
+        await tx.insert(staffProfilesTable).values({
+          userId: user.id,
+          fullName,
+          postcode,
+          contractType: manager ? "contracted" : "casual",
+          contractedHoursPerWeek: manager ? 40 : null,
+          overtimeEntitled: false,
+          under18: false,
+          shiftType: "standard",
+        });
+        await tx.insert(userRolesTable).values(
+          roleIds.map((roleId) => ({ userId: user.id, roleId })),
+        );
+        await tx.insert(activityLogTable).values({
+          actorId: actor.id,
+          action: "user.created",
+          recordType: "user",
+          recordId: user.id,
+          beforeDetails: {},
+          afterDetails: {
+            email,
+            fullName,
+            active: true,
+            roleIds,
+            contractType: manager ? "contracted" : "casual",
+            contractedHoursPerWeek: manager ? 40 : null,
+          },
+        });
+        return user.id;
+      });
+    } catch (error) {
+      if (
+        error &&
+        typeof error === "object" &&
+        "code" in error &&
+        error.code === "23505"
+      ) {
+        res.status(409).json({ error: "An account already uses that email address." });
+        return;
+      }
+      throw error;
+    }
+
+    const created = await getUserRoleSummary(userId);
+    if (!created) {
+      res.status(500).json({ error: "The account was created but could not be loaded." });
+      return;
+    }
+    req.log.info({ actorId: actor.id, userId }, "Staff account created");
+    res.status(201).json(CreateAdminUserResponse.parse(created));
+  },
+);
+
+router.patch(
+  "/admin/users/:userId/active",
+  requirePermission("manage_users"),
+  async (req, res): Promise<void> => {
+    const params = SetUserActiveParams.safeParse(req.params);
+    const body = SetUserActiveBody.safeParse(req.body);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    if (!body.success) {
+      res.status(400).json({ error: body.error.message });
+      return;
+    }
+    const actor = getAuthContext(res);
+    if (!actor) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    const [target] = await db
+      .select({ id: usersTable.id, active: usersTable.active })
+      .from(usersTable)
+      .where(eq(usersTable.id, params.data.userId));
+    if (!target) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+
+    if (target.active !== body.data.active) {
+      await db.transaction(async (tx) => {
+        await tx
+          .update(usersTable)
+          .set({ active: body.data.active })
+          .where(eq(usersTable.id, target.id));
+        if (!body.data.active) {
+          await tx
+            .delete(authSessionsTable)
+            .where(eq(authSessionsTable.userId, target.id));
+        }
+        await tx.insert(activityLogTable).values({
+          actorId: actor.id,
+          action: "user.status_changed",
+          recordType: "user",
+          recordId: target.id,
+          beforeDetails: { active: target.active },
+          afterDetails: { active: body.data.active },
+        });
+      });
+    }
+
+    const updated = await getUserRoleSummary(target.id);
+    if (!updated) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+    req.log.info(
+      { actorId: actor.id, userId: target.id, active: body.data.active },
+      "Staff account status changed",
+    );
+    res.json(SetUserActiveResponse.parse(updated));
   },
 );
 
@@ -143,6 +312,15 @@ router.put(
       .from(userRolesTable)
       .where(eq(userRolesTable.userId, targetUser.id));
     const beforeRoleIds = before.map((row) => row.roleId);
+    const managerAssigned = roleIds.includes("manager");
+    const [profileBefore] = await db
+      .select({
+        contractType: staffProfilesTable.contractType,
+        contractedHoursPerWeek: staffProfilesTable.contractedHoursPerWeek,
+        overtimeEntitled: staffProfilesTable.overtimeEntitled,
+      })
+      .from(staffProfilesTable)
+      .where(eq(staffProfilesTable.userId, targetUser.id));
 
     await db.transaction(async (tx) => {
       await tx
@@ -153,13 +331,37 @@ router.put(
           .insert(userRolesTable)
           .values(roleIds.map((roleId) => ({ userId: targetUser.id, roleId })));
       }
+      if (managerAssigned && profileBefore) {
+        await tx
+          .update(staffProfilesTable)
+          .set({
+            contractType: "contracted",
+            contractedHoursPerWeek: 40,
+            overtimeEntitled: false,
+          })
+          .where(eq(staffProfilesTable.userId, targetUser.id));
+      }
       await tx.insert(activityLogTable).values({
         actorId: actor.id,
         action: "user.roles_changed",
         recordType: "user",
         recordId: targetUser.id,
-        beforeDetails: { roleIds: beforeRoleIds },
-        afterDetails: { roleIds },
+        beforeDetails: {
+          roleIds: beforeRoleIds,
+          ...(managerAssigned ? { employment: profileBefore } : {}),
+        },
+        afterDetails: {
+          roleIds,
+          ...(managerAssigned
+            ? {
+                employment: {
+                  contractType: "contracted",
+                  contractedHoursPerWeek: 40,
+                  overtimeEntitled: false,
+                },
+              }
+            : {}),
+        },
       });
     });
 

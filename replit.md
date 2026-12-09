@@ -29,7 +29,7 @@ Phase 1 foundations for Phyllis Court Club's staff rota app: secure accounts, st
 - `artifacts/api-server` — shared Express API
 - `lib/db/src/schema` — PostgreSQL schema
 - `lib/api-spec/openapi.yaml` — API contract source of truth
-- `docs/SPEC.md` — full Phase 1 requirements
+- `docs/SPEC.md` — v1.2 Statement of Requirements
 - `docs/TEST-CHECKLIST.md` — test scenarios and development-only test accounts
 
 ## Architecture decisions
@@ -41,7 +41,7 @@ Phase 1 foundations for Phyllis Court Club's staff rota app: secure accounts, st
 
 ## Product
 
-Phase 1 includes sign-in, permission-based navigation, a basic staff profile, and administrator controls for roles, permissions, areas, opening hours, and settings. Phase 3A adds hourly coverage demand editing, a testable coverage engine, draft shift slots, and coverage results. Assignments, publishing, staff-facing rota workflows, and the other later phases remain out of scope.
+Phase 1 includes sign-in, permission-based navigation, staff profiles, and club administration. Phase 2 adds contract and team management, shift types, set shifts, usual patterns, and account administration. Phase 3A adds hourly coverage demand editing, draft shift slots, and coverage results. Assignments, publishing, staff-facing rota workflows, and other later phases remain out of scope.
 
 ## User preferences
 

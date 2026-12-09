@@ -4,15 +4,19 @@ import { Action, Heading, Notice, Page, Panel } from "@/components/Ui";
 import { useAuth } from "@/lib/auth";
 import CoverageDemandEditor from "@/components/rota/CoverageDemandEditor";
 import CoverageWeekResults from "@/components/rota/CoverageWeekResults";
+import TeamManagement from "@/components/team/TeamManagement";
 
 export default function RotaScreen() {
   const { user } = useAuth();
-  const [view, setView] = useState<"home" | "demand" | "week">("home");
+  const [view, setView] = useState<"home" | "demand" | "week" | "team">("home");
   const canBuild = user?.permissions.includes("build_rota") ?? false;
+  const canManageContracts = user?.permissions.includes("manage_contracts") ?? false;
 
   return (
     <Page>
-      {view === "demand" ? (
+      {view === "team" ? (
+        <TeamManagement onBack={() => setView("home")} />
+      ) : view === "demand" ? (
         <CoverageDemandEditor onBack={() => setView("home")} />
       ) : view === "week" ? (
         <CoverageWeekResults onBack={() => setView("home")} />
@@ -23,6 +27,16 @@ export default function RotaScreen() {
             title="Rota"
             subtitle="Phase 3A coverage planning tools."
           />
+          {canManageContracts && (
+            <View style={{ marginHorizontal: 18 }}>
+              <Panel>
+                <Action
+                  label="Manage team"
+                  onPress={() => setView("team")}
+                />
+              </Panel>
+            </View>
+          )}
           {!canBuild ? (
             <View style={{ marginHorizontal: 18 }}>
               <Notice>
@@ -41,7 +55,7 @@ export default function RotaScreen() {
                 secondary
               />
               <Notice>
-                Weekly calculations use zero custom-shift cover until usual patterns, leave, availability, and blocked days are available.
+                Weekly coverage includes active Fixed and Short set shifts as custom cover. Standard patterns, leave, availability, and blocked days are not applied yet.
               </Notice>
             </Panel>
           )}

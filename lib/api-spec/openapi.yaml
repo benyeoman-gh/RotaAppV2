@@ -14,6 +14,8 @@ tags:
     description: Email and password authentication
   - name: profile
     description: Staff profile operations
+  - name: team
+    description: Staff contracts, teams, shift types, and recurring patterns
   - name: administration
     description: Roles, areas, opening hours, and club settings
   - name: coverage
@@ -90,6 +92,213 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LogoutResult"
+  /team:
+    get:
+      operationId: listTeamMembers
+      tags: [team]
+      summary: List active staff for managers
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Active staff and their team details
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /team/areas:
+    get:
+      operationId: listTeamAreas
+      tags: [team]
+      summary: List active areas available to staff managers
+      security:
+        - BearerAuth: []
+      responses:
+        "200":
+          description: Active areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Area"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /team/{userId}:
+    get:
+      operationId: getTeamMember
+      tags: [team]
+      summary: Get a staff record for managers
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Staff employment and schedule details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Staff member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateTeamMember
+      tags: [team]
+      summary: Update a staff member's employment details
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffEmploymentUpdate"
+      responses:
+        "200":
+          description: Updated staff record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "400":
+          description: Invalid employment details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Staff member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /team/{userId}/set-shifts:
+    put:
+      operationId: replaceSetShifts
+      tags: [team]
+      summary: Replace a fixed or short-shift staff member's set shifts
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetShiftsInput"
+      responses:
+        "200":
+          description: Updated staff record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "400":
+          description: Set shifts failed validation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Staff member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /team/{userId}/usual-patterns:
+    put:
+      operationId: replaceUsualPatterns
+      tags: [team]
+      summary: Replace a standard staff member's usual patterns
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UsualPatternsInput"
+      responses:
+        "200":
+          description: Updated staff record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffProfile"
+        "400":
+          description: Usual patterns failed validation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Staff member not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /profile:
     get:
       operationId: getMyProfile
@@ -191,6 +400,87 @@ paths:
                   $ref: "#/components/schemas/UserRoleSummary"
         "403":
           description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    post:
+      operationId: createAdminUser
+      tags: [administration]
+      summary: Create a staff account without public sign-up
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserInput"
+      responses:
+        "201":
+          description: Created staff account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRoleSummary"
+        "400":
+          description: Invalid account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email address is already in use
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/users/{userId}/active:
+    patch:
+      operationId: setUserActive
+      tags: [administration]
+      summary: Activate or deactivate a staff account
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserActiveInput"
+      responses:
+        "200":
+          description: Updated account status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserRoleSummary"
+        "400":
+          description: Invalid account status change
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: User not found
           content:
             application/json:
               schema:
@@ -666,6 +956,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /coverage/weeks/{weekStartDate}/generate:
     post:
       operationId: generateCoverageWeek
       tags: [coverage]
@@ -924,6 +1215,31 @@ components:
           type: [number, "null"]
         overtimeEntitled:
           type: boolean
+        homeAreaId:
+          type: [string, "null"]
+        homeAreaName:
+          type: [string, "null"]
+        approvedAreas:
+          type: array
+          items:
+            $ref: "#/components/schemas/Area"
+        shiftType:
+          type: string
+          enum: [standard, fixed, short]
+        setShifts:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetShift"
+        usualPatterns:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsualPattern"
+        roles:
+          type: array
+          items:
+            type: string
+        active:
+          type: boolean
       required:
         - userId
         - email
@@ -937,6 +1253,162 @@ components:
         - contractType
         - contractedHoursPerWeek
         - overtimeEntitled
+        - homeAreaId
+        - homeAreaName
+        - approvedAreas
+        - shiftType
+        - setShifts
+        - usualPatterns
+        - roles
+        - active
+    TeamMember:
+      type: object
+      properties:
+        userId:
+          type: string
+        email:
+          type: string
+          format: email
+        fullName:
+          type: string
+        contractType:
+          type: string
+          enum: [contracted, casual]
+        contractedHoursPerWeek:
+          type: [number, "null"]
+        shiftType:
+          type: string
+          enum: [standard, fixed, short]
+        homeAreaId:
+          type: [string, "null"]
+        homeAreaName:
+          type: [string, "null"]
+        roles:
+          type: array
+          items:
+            type: string
+      required:
+        - userId
+        - email
+        - fullName
+        - contractType
+        - contractedHoursPerWeek
+        - shiftType
+        - homeAreaId
+        - homeAreaName
+        - roles
+    StaffEmploymentUpdate:
+      type: object
+      properties:
+        contractType:
+          type: string
+          enum: [contracted, casual]
+        contractedHoursPerWeek:
+          type: [number, "null"]
+          minimum: 0
+        overtimeEntitled:
+          type: boolean
+        under18:
+          type: boolean
+        homeAreaId:
+          type: [string, "null"]
+        approvedAreaIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+        shiftType:
+          type: string
+          enum: [standard, fixed, short]
+      minProperties: 1
+    SetShift:
+      type: object
+      properties:
+        id:
+          type: string
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        endTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+        areaId:
+          type: string
+        areaName:
+          type: string
+      required: [id, weekday, startTime, endTime, areaId, areaName]
+    SetShiftInput:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startTime:
+          type: string
+          pattern: "^(?:[01][0-9]|2[0-3]):(?:00|30)$"
+        endTime:
+          type: string
+          pattern: "^(?:[01][0-9]|2[0-3]):(?:00|30)$"
+        areaId:
+          type: string
+          minLength: 1
+      required: [weekday, startTime, endTime, areaId]
+    SetShiftsInput:
+      type: object
+      properties:
+        shifts:
+          type: array
+          items:
+            $ref: "#/components/schemas/SetShiftInput"
+      required: [shifts]
+    UsualPattern:
+      type: object
+      properties:
+        id:
+          type: string
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):00$"
+        endTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):00$"
+        areaId:
+          type: string
+        areaName:
+          type: string
+      required: [id, weekday, startTime, endTime, areaId, areaName]
+    UsualPatternInput:
+      type: object
+      properties:
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        startTime:
+          type: string
+          pattern: "^([01][0-9]|2[0-3]):00$"
+        areaId:
+          type: string
+          minLength: 1
+      required: [weekday, startTime, areaId]
+    UsualPatternsInput:
+      type: object
+      properties:
+        patterns:
+          type: array
+          items:
+            $ref: "#/components/schemas/UsualPatternInput"
+      required: [patterns]
     ProfileUpdate:
       type: object
       properties:
@@ -1004,7 +1476,40 @@ components:
           type: array
           items:
             type: string
-      required: [id, email, fullName, roleIds, roleNames]
+        active:
+          type: boolean
+      required: [id, email, fullName, roleIds, roleNames, active]
+    AdminUserInput:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 200
+        email:
+          type: string
+          format: email
+        temporaryPassword:
+          type: string
+          minLength: 12
+          maxLength: 128
+        postcode:
+          type: string
+          minLength: 1
+          maxLength: 20
+        roleIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+      required: [fullName, email, temporaryPassword, postcode, roleIds]
+    UserActiveInput:
+      type: object
+      properties:
+        active:
+          type: boolean
+      required: [active]
     UserRolesInput:
       type: object
       properties:

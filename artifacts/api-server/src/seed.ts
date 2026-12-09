@@ -8,8 +8,10 @@ import {
   rolePermissionsTable,
   rolesTable,
   settingsTable,
+  setShiftsTable,
   staffAreaApprovalsTable,
   staffProfilesTable,
+  usualPatternsTable,
   userRolesTable,
   usersTable,
   pool,
@@ -112,6 +114,8 @@ interface SeedAccount {
   overtimeEntitled: boolean;
   phoneSuffix: string;
   areas: string[];
+  homeArea: string | null;
+  shiftType: "standard" | "fixed" | "short";
 }
 
 const seedAccounts: SeedAccount[] = [
@@ -124,6 +128,8 @@ const seedAccounts: SeedAccount[] = [
     overtimeEntitled: true,
     phoneSuffix: "001",
     areas: ["Management"],
+    homeArea: null,
+    shiftType: "standard",
   },
   {
     email: "manager@phylliscourt.test",
@@ -131,9 +137,11 @@ const seedAccounts: SeedAccount[] = [
     roleIds: ["manager", "staff"],
     contractType: "contracted",
     contractedHoursPerWeek: 40,
-    overtimeEntitled: true,
+    overtimeEntitled: false,
     phoneSuffix: "002",
     areas: ["Restaurant", "Management"],
+    homeArea: "Restaurant",
+    shiftType: "standard",
   },
   {
     email: "supervisor1@phylliscourt.test",
@@ -144,6 +152,8 @@ const seedAccounts: SeedAccount[] = [
     overtimeEntitled: true,
     phoneSuffix: "003",
     areas: ["Bar", "Management"],
+    homeArea: "Bar",
+    shiftType: "standard",
   },
   {
     email: "supervisor2@phylliscourt.test",
@@ -154,6 +164,8 @@ const seedAccounts: SeedAccount[] = [
     overtimeEntitled: true,
     phoneSuffix: "004",
     areas: ["Restaurant", "Management"],
+    homeArea: "Restaurant",
+    shiftType: "standard",
   },
   ...[10, 20, 24, 30].map((hours, index) => ({
     email: `contracted${index + 1}@phylliscourt.test`,
@@ -163,7 +175,13 @@ const seedAccounts: SeedAccount[] = [
     contractedHoursPerWeek: hours,
     overtimeEntitled: true,
     phoneSuffix: `10${index}`,
-    areas: index % 2 === 0 ? ["Bar"] : ["Restaurant"],
+    areas: index === 0
+      ? ["Bar", "Restaurant"]
+      : index % 2 === 0
+        ? ["Bar"]
+        : ["Restaurant"],
+    homeArea: index === 2 ? "Bar" : "Restaurant",
+    shiftType: index === 0 ? "short" as const : index === 3 ? "fixed" as const : "standard" as const,
   })),
   ...[1, 2, 3, 4].map((number, index) => ({
     email: `casual${number}@phylliscourt.test`,
@@ -174,6 +192,8 @@ const seedAccounts: SeedAccount[] = [
     overtimeEntitled: false,
     phoneSuffix: `20${index}`,
     areas: index % 2 === 0 ? ["Restaurant"] : ["Bar"],
+    homeArea: index % 2 === 0 ? "Restaurant" : "Bar",
+    shiftType: "standard" as const,
   })),
 ];
 
@@ -183,7 +203,7 @@ const settings = {
   autoSelectHours: 48,
   urgentShiftHours: 24,
   contractedFirstPriority: false,
-  contractedHoursPresets: [10, 20, 30, 40],
+  contractedHoursPresets: [24, 32, 40],
   weekStarts: "Monday",
   shiftLengthHours: 8,
   paidBreakMinutes: 30,
@@ -316,8 +336,40 @@ async function seed(): Promise<void> {
           contractType: account.contractType,
           contractedHoursPerWeek: account.contractedHoursPerWeek,
           overtimeEntitled: account.overtimeEntitled,
+          homeAreaId: account.homeArea
+            ? areaIds.get(account.homeArea) ?? null
+            : null,
+          shiftType: account.shiftType,
         })
         .onConflictDoNothing({ target: staffProfilesTable.userId });
+      if (account.homeArea) {
+        const [profile] = await tx
+          .select({
+            homeAreaId: staffProfilesTable.homeAreaId,
+            shiftType: staffProfilesTable.shiftType,
+          })
+          .from(staffProfilesTable)
+          .where(eq(staffProfilesTable.userId, user.id));
+        if (profile?.homeAreaId == null) {
+          await tx
+            .update(staffProfilesTable)
+            .set({
+              homeAreaId: areaIds.get(account.homeArea),
+              shiftType: account.shiftType,
+            })
+            .where(eq(staffProfilesTable.userId, user.id));
+        }
+      }
+      if (account.roleIds.includes("manager")) {
+        await tx
+          .update(staffProfilesTable)
+          .set({
+            contractType: "contracted",
+            contractedHoursPerWeek: 40,
+            overtimeEntitled: false,
+          })
+          .where(eq(staffProfilesTable.userId, user.id));
+      }
 
       for (const roleId of account.roleIds) {
         await tx
@@ -333,6 +385,61 @@ async function seed(): Promise<void> {
           .values({ userId: user.id, areaId })
           .onConflictDoNothing();
       }
+    }
+
+    const patternFixtures = [
+      { email: "supervisor1@phylliscourt.test", days: [1, 2, 3, 4, 5], startTime: "07:00", area: "Bar" },
+      { email: "supervisor2@phylliscourt.test", days: [1, 2, 3, 4, 5], startTime: "09:00", area: "Restaurant" },
+      { email: "contracted2@phylliscourt.test", days: [1, 3], startTime: "07:00", area: "Restaurant" },
+      { email: "contracted3@phylliscourt.test", days: [2, 4, 6], startTime: "08:00", area: "Bar" },
+    ];
+    for (const fixture of patternFixtures) {
+      const userId = accountIds.get(fixture.email);
+      const areaId = areaIds.get(fixture.area);
+      if (!userId || !areaId) throw new Error(`Missing pattern fixture account ${fixture.email}`);
+      await tx
+        .insert(usualPatternsTable)
+        .values(
+          fixture.days.map((weekday) => ({
+            userId,
+            weekday,
+            startTime: fixture.startTime,
+            areaId,
+          })),
+        )
+        .onConflictDoNothing();
+    }
+
+    const setShiftFixtures = [
+      ...[1, 3, 4, 5].map((weekday) => ({
+        email: "contracted4@phylliscourt.test",
+        weekday,
+        startTime: "08:00",
+        endTime: "13:00",
+        area: "Restaurant",
+      })),
+      ...[6, 7].map((weekday) => ({
+        email: "contracted1@phylliscourt.test",
+        weekday,
+        startTime: "12:00",
+        endTime: "16:00",
+        area: "Restaurant",
+      })),
+    ];
+    for (const fixture of setShiftFixtures) {
+      const userId = accountIds.get(fixture.email);
+      const areaId = areaIds.get(fixture.area);
+      if (!userId || !areaId) throw new Error(`Missing set-shift fixture account ${fixture.email}`);
+      await tx
+        .insert(setShiftsTable)
+        .values({
+          userId,
+          weekday: fixture.weekday,
+          startTime: fixture.startTime,
+          endTime: fixture.endTime,
+          areaId,
+        })
+        .onConflictDoNothing();
     }
 
     for (const areaId of areaIds.values()) {
@@ -396,6 +503,20 @@ async function seed(): Promise<void> {
       .onConflictDoNothing();
 
     for (const [key, value] of Object.entries(settings)) {
+      const [existing] = await tx
+        .select({ value: settingsTable.value })
+        .from(settingsTable)
+        .where(eq(settingsTable.key, key));
+      if (
+        key === "contractedHoursPresets" &&
+        JSON.stringify(existing?.value) === JSON.stringify([10, 20, 30, 40])
+      ) {
+        await tx
+          .update(settingsTable)
+          .set({ value })
+          .where(eq(settingsTable.key, key));
+        continue;
+      }
       await tx
         .insert(settingsTable)
         .values({ key, value })

@@ -68,3 +68,19 @@ All accounts use the password `RotaTest!2026`. These are fictional seed accounts
 - [x] Confirm coverage demand and shift start times reject non-whole-hour boundaries rather than misaligning the hourly grid.
 - [x] Verify the new UI provides accessible button labels, text status labels, and 44x44 minimum controls in code.
 - [ ] Inspect the signed-in coverage screens and large-text behavior in Expo Go.
+
+## Phase 2 — Staff, contracts, and shift patterns
+
+- [x] Push the Phase 2 schema to the development database and seed the 24 / 32 / 40 contract quick picks.
+- [x] Seed the Fixed-shift, Short-shift, Standard, and supervisor pattern examples while retaining all existing test passwords.
+- [x] Confirm Manager and Administrator can list the team and active staff areas; Staff receives 403 for team management.
+- [x] Confirm Managers cannot access the Administrator-only user list.
+- [x] Confirm a Staff user can read their own fixed set shifts through Profile.
+- [x] Confirm a five-hour Short shift, a 16:00 Standard start, and a Manager contract change away from 40 hours are rejected by the API.
+- [x] Generate and regenerate a week; Restaurant Monday shows the seeded 08:00–13:00 Fixed shift as `custom` cover without duplicating it.
+- [x] Run scheduling and coverage unit tests; all 10 tests pass.
+- [ ] As a Manager, test a quick-pick and typed contract value such as 12, then save a profile.
+- [ ] As a Manager, create and edit set shifts and usual patterns in the signed-in mobile UI.
+- [x] Exercise administrator account creation, temporary-password sign-in, deactivation, session revocation, and rejection of a later login through the API.
+- [x] Confirm activity logs contain before and after values for employment, set-shift, pattern, account creation, and deactivation API changes.
+- [ ] Inspect the signed-in Team, staff-detail, Profile, and Users screens and large-text behavior in Expo Go.

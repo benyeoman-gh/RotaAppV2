@@ -3,6 +3,7 @@ import {
   eq,
   gte,
   inArray,
+  like,
   lt,
   sql,
 } from "drizzle-orm";
@@ -13,8 +14,13 @@ import {
   db,
   openingHoursTable,
   rotaWeeksTable,
+  rolesTable,
+  setShiftsTable,
   settingsTable,
   shiftSlotsTable,
+  staffProfilesTable,
+  userRolesTable,
+  usersTable,
 } from "@workspace/db";
 import {
   analyzeCoverage,
@@ -139,9 +145,12 @@ function getOpenHours(opening: {
   );
 }
 
-function parseWholeHourTime(time: string, label: string): number {
-  const hour = parseWholeHour(time, label);
-  return hour * 60;
+function parseClockMinutes(time: string, label: string): number {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
+  if (!match) {
+    throw new CoverageDataError(`${label} must use a valid HH:mm time.`);
+  }
+  return Number(match[1]) * 60 + Number(match[2]);
 }
 
 function addHours(time: string, hours: number): string {
@@ -150,10 +159,27 @@ function addHours(time: string, hours: number): string {
 
 function durationHours(startTime: string, endTime: string): number {
   return (
-    (parseWholeHourTime(endTime, "Shift end") -
-      parseWholeHourTime(startTime, "Shift start")) /
+    (parseClockMinutes(endTime, "Shift end") -
+      parseClockMinutes(startTime, "Shift start")) /
     60
   );
+}
+
+function hourlyCoverShifts(
+  shifts: Array<{ startTime: string; endTime: string }>,
+): Array<{ startTime: string; endTime: string }> {
+  return shifts.flatMap((shift) => {
+    const start = parseClockMinutes(shift.startTime, "Custom shift start");
+    const end = parseClockMinutes(shift.endTime, "Custom shift end");
+    const buckets = [];
+    for (let hour = Math.floor(start / 60); hour * 60 < end; hour += 1) {
+      buckets.push({
+        startTime: formatHour(hour),
+        endTime: formatHour(hour + 1),
+      });
+    }
+    return buckets;
+  });
 }
 
 function createSummary(
@@ -634,14 +660,14 @@ async function getCoverageWeek(weekStartDate: string) {
           closesAt: opening.closesAt,
           shiftLengthHours,
           demand,
-          coverShifts: daySlots.map((slot) => ({
-            startTime: slot.startTime,
-            endTime: slot.endTime,
-          })),
+          coverShifts: hourlyCoverShifts(daySlots),
         });
         dayHours = hoursForDay(analysis);
         neededHours = analysis.neededHours;
-        rosteredHours = analysis.rosteredHours;
+        rosteredHours = daySlots.reduce(
+          (sum, slot) => sum + durationHours(slot.startTime, slot.endTime),
+          0,
+        );
       } else {
         rosteredHours = daySlots.reduce(
           (sum, slot) => sum + durationHours(slot.startTime, slot.endTime),
@@ -719,6 +745,49 @@ async function generateCoverageWeek(weekStartDate: string) {
         ),
       ),
   ]);
+  const [setShiftRows, managerRows] = await Promise.all([
+    db
+      .select({
+        id: setShiftsTable.id,
+        userId: setShiftsTable.userId,
+        weekday: setShiftsTable.weekday,
+        startTime: setShiftsTable.startTime,
+        endTime: setShiftsTable.endTime,
+        areaId: setShiftsTable.areaId,
+      })
+      .from(setShiftsTable)
+      .innerJoin(usersTable, eq(usersTable.id, setShiftsTable.userId))
+      .innerJoin(
+        staffProfilesTable,
+        eq(staffProfilesTable.userId, setShiftsTable.userId),
+      )
+      .where(
+        and(
+          eq(usersTable.active, true),
+          inArray(staffProfilesTable.shiftType, ["fixed", "short"]),
+          inArray(setShiftsTable.areaId, [...COVERAGE_AREA_IDS]),
+        ),
+      ),
+    db
+      .selectDistinct({ userId: userRolesTable.userId })
+      .from(userRolesTable)
+      .where(eq(userRolesTable.roleId, "manager")),
+  ]);
+  const managerIds = new Set(managerRows.map((row) => row.userId));
+  const activeSetShifts = setShiftRows.filter(
+    (row) => !managerIds.has(row.userId),
+  );
+  const setShiftsByAreaDay = new Map<
+    string,
+    typeof activeSetShifts
+  >();
+  for (const shift of activeSetShifts) {
+    const key = `${shift.areaId}:${shift.weekday}`;
+    setShiftsByAreaDay.set(key, [
+      ...(setShiftsByAreaDay.get(key) ?? []),
+      shift,
+    ]);
+  }
   const openings = new Map(
     openingRows.map((row) => [`${row.areaId}:${row.weekday}`, row]),
   );
@@ -742,6 +811,15 @@ async function generateCoverageWeek(weekStartDate: string) {
     source: "engine";
     status: "unfilled";
   }> = [];
+  const setShiftSlots: Array<{
+    areaId: string;
+    date: string;
+    startTime: string;
+    endTime: string;
+    source: "custom";
+    status: "unfilled";
+    reason: string;
+  }> = [];
 
   for (const area of areas) {
     for (let weekday = 1; weekday <= 7; weekday += 1) {
@@ -759,13 +837,25 @@ async function generateCoverageWeek(weekStartDate: string) {
         defaultsByDay.get(`${area.id}:${weekday}`) ?? new Map(),
         overridesByDay.get(`${area.id}:${date}`) ?? new Map(),
       );
+      const fixedShifts =
+        setShiftsByAreaDay.get(`${area.id}:${weekday}`) ?? [];
+      for (const shift of fixedShifts) {
+        setShiftSlots.push({
+          areaId: shift.areaId,
+          date,
+          startTime: shift.startTime,
+          endTime: shift.endTime,
+          source: "custom",
+          status: "unfilled",
+          reason: `set_shift:${shift.id}`,
+        });
+      }
       const plan = calculateCoverage({
         opensAt: opening.opensAt,
         closesAt: opening.closesAt,
         shiftLengthHours,
         demand,
-        // Pattern, leave, availability, and blocked-day sources do not exist yet.
-        fixedCover: [],
+        fixedCover: hourlyCoverShifts(fixedShifts),
       });
       engineSlots.push(
         ...plan.slots.map((slot) => ({
@@ -817,10 +907,24 @@ async function generateCoverageWeek(weekStartDate: string) {
           eq(shiftSlotsTable.source, "engine"),
         ),
       );
+    await tx
+      .delete(shiftSlotsTable)
+      .where(
+        and(
+          eq(shiftSlotsTable.rotaWeekId, week.id),
+          eq(shiftSlotsTable.source, "custom"),
+          like(shiftSlotsTable.reason, "set_shift:%"),
+        ),
+      );
     if (engineSlots.length > 0) {
       await tx
         .insert(shiftSlotsTable)
         .values(engineSlots.map((slot) => ({ ...slot, rotaWeekId: week.id })));
+    }
+    if (setShiftSlots.length > 0) {
+      await tx
+        .insert(shiftSlotsTable)
+        .values(setShiftSlots.map((slot) => ({ ...slot, rotaWeekId: week.id })));
     }
   });
   return getCoverageWeek(weekStartDate);

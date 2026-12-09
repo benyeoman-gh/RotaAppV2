@@ -44,6 +44,51 @@ export const StaffProfileContractType = {
   casual: 'casual',
 } as const;
 
+export type StaffProfileShiftType = typeof StaffProfileShiftType[keyof typeof StaffProfileShiftType];
+
+
+export const StaffProfileShiftType = {
+  standard: 'standard',
+  fixed: 'fixed',
+  short: 'short',
+} as const;
+
+export interface Area {
+  id: string;
+  name: string;
+  retired: boolean;
+}
+
+export interface SetShift {
+  id: string;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  /** @pattern ^([01][0-9]|2[0-3]):[0-5][0-9]$ */
+  startTime: string;
+  /** @pattern ^([01][0-9]|2[0-3]):[0-5][0-9]$ */
+  endTime: string;
+  areaId: string;
+  areaName: string;
+}
+
+export interface UsualPattern {
+  id: string;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  /** @pattern ^([01][0-9]|2[0-3]):00$ */
+  startTime: string;
+  /** @pattern ^([01][0-9]|2[0-3]):00$ */
+  endTime: string;
+  areaId: string;
+  areaName: string;
+}
+
 export interface StaffProfile {
   userId: string;
   email: string;
@@ -62,6 +107,115 @@ export interface StaffProfile {
   /** @nullable */
   contractedHoursPerWeek: number | null;
   overtimeEntitled: boolean;
+  /** @nullable */
+  homeAreaId: string | null;
+  /** @nullable */
+  homeAreaName: string | null;
+  approvedAreas: Area[];
+  shiftType: StaffProfileShiftType;
+  setShifts: SetShift[];
+  usualPatterns: UsualPattern[];
+  roles: string[];
+  active: boolean;
+}
+
+export type TeamMemberContractType = typeof TeamMemberContractType[keyof typeof TeamMemberContractType];
+
+
+export const TeamMemberContractType = {
+  contracted: 'contracted',
+  casual: 'casual',
+} as const;
+
+export type TeamMemberShiftType = typeof TeamMemberShiftType[keyof typeof TeamMemberShiftType];
+
+
+export const TeamMemberShiftType = {
+  standard: 'standard',
+  fixed: 'fixed',
+  short: 'short',
+} as const;
+
+export interface TeamMember {
+  userId: string;
+  email: string;
+  fullName: string;
+  contractType: TeamMemberContractType;
+  /** @nullable */
+  contractedHoursPerWeek: number | null;
+  shiftType: TeamMemberShiftType;
+  /** @nullable */
+  homeAreaId: string | null;
+  /** @nullable */
+  homeAreaName: string | null;
+  roles: string[];
+}
+
+export type StaffEmploymentUpdateContractType = typeof StaffEmploymentUpdateContractType[keyof typeof StaffEmploymentUpdateContractType];
+
+
+export const StaffEmploymentUpdateContractType = {
+  contracted: 'contracted',
+  casual: 'casual',
+} as const;
+
+export type StaffEmploymentUpdateShiftType = typeof StaffEmploymentUpdateShiftType[keyof typeof StaffEmploymentUpdateShiftType];
+
+
+export const StaffEmploymentUpdateShiftType = {
+  standard: 'standard',
+  fixed: 'fixed',
+  short: 'short',
+} as const;
+
+export interface StaffEmploymentUpdate {
+  contractType?: StaffEmploymentUpdateContractType;
+  /**
+     * @minimum 0
+     * @nullable
+     */
+  contractedHoursPerWeek?: number | null;
+  overtimeEntitled?: boolean;
+  under18?: boolean;
+  /** @nullable */
+  homeAreaId?: string | null;
+  /** @minItems 1 */
+  approvedAreaIds?: string[];
+  shiftType?: StaffEmploymentUpdateShiftType;
+}
+
+export interface SetShiftInput {
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  /** @pattern ^(?:[01][0-9]|2[0-3]):(?:00|30)$ */
+  startTime: string;
+  /** @pattern ^(?:[01][0-9]|2[0-3]):(?:00|30)$ */
+  endTime: string;
+  /** @minLength 1 */
+  areaId: string;
+}
+
+export interface SetShiftsInput {
+  shifts: SetShiftInput[];
+}
+
+export interface UsualPatternInput {
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  /** @pattern ^([01][0-9]|2[0-3]):00$ */
+  startTime: string;
+  /** @minLength 1 */
+  areaId: string;
+}
+
+export interface UsualPatternsInput {
+  patterns: UsualPatternInput[];
 }
 
 export interface ProfileUpdate {
@@ -100,6 +254,32 @@ export interface UserRoleSummary {
   fullName: string;
   roleIds: string[];
   roleNames: string[];
+  active: boolean;
+}
+
+export interface AdminUserInput {
+  /**
+     * @minLength 1
+     * @maxLength 200
+     */
+  fullName: string;
+  email: string;
+  /**
+     * @minLength 12
+     * @maxLength 128
+     */
+  temporaryPassword: string;
+  /**
+     * @minLength 1
+     * @maxLength 20
+     */
+  postcode: string;
+  /** @minItems 1 */
+  roleIds: string[];
+}
+
+export interface UserActiveInput {
+  active: boolean;
 }
 
 export interface UserRolesInput {
@@ -108,12 +288,6 @@ export interface UserRolesInput {
 
 export interface RolePermissionsInput {
   permissionIds: string[];
-}
-
-export interface Area {
-  id: string;
-  name: string;
-  retired: boolean;
 }
 
 export interface AreaInput {

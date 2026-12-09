@@ -15,11 +15,11 @@
 
 ## Phases 2–12
 
-The uploaded Phase 1 brief refers to a separate 12-phase plan but does not include the names or acceptance criteria for phases 2–12. Phase 3A is now scoped by its separate brief. Keep other phases and any additional Phase 3 work not started until their requirements are supplied.
+Phase 2 and Phase 3A are now scoped by their separate briefs. Keep other phases and any additional Phase 3 work not started until their requirements are supplied.
 
 | Phase | Status | Scope |
 | --- | --- | --- |
-| 2 | Not started | Not provided in supplied plan |
+| 2 | Implementation complete; signed-in Expo acceptance pending | Staff contracts, teams, set shifts, usual patterns, account creation/deactivation, and set-shift coverage |
 | 3 | Phase 3A complete | Coverage demand and draft coverage tools; remaining Phase 3 scope not provided |
 | 4 | Not started | Not provided in supplied plan |
 | 5 | Not started | Not provided in supplied plan |
