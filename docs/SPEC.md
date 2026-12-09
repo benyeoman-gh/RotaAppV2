@@ -1,6 +1,7 @@
-# Statement of Requirements – Phyllis Court Rota App (Version 1.2)
+# Statement of Requirements – Phyllis Court Rota App (Version 1.3)
 
-**Status:** Signed off for build · **Updated:** 8 December 2026
+**Status:** Signed off for build · **Updated:** 9 December 2026
+**v1.3 changes:** half-hour start times; publishing 2 weeks ahead; demand numbers set by the rota builder; contract mix confirmed.
 **v1.2 changes (from reviewing the real rota):** any contract hours; fixed-shift and short-shift exceptions; teams (Restaurant / Bar); managers on 40-h contracts with IN / OFF / HOLIDAY / timed shift; availability and blocked dates moved to a later phase; casuals placed by hand for now.
 **Venue:** Phyllis Court Club (single site)
 **Platform:** Replit → Expo (React Native) + Node API + Replit Postgres → Apple App Store (iOS first)
@@ -38,7 +39,7 @@
 | Term | Meaning |
 |---|---|
 | **Week** | Monday–Sunday, UK time |
-| **Standard shift** | Exactly **8 hours** incl. 30-min **paid** break; starts on the hour |
+| **Standard shift** | Exactly **8 hours** incl. 30-min **paid** break; starts on the hour or half hour |
 | **Fixed-shift staff** | Can only work their **set shifts** (e.g. Mon/Wed/Thu/Fri 08:00–13:00) — any length |
 | **Short-shift staff** | Can only work **3–4 hours a day**, at **set times** on their profile |
 | **Set shifts** | The fixed list of shifts (day, start, end, area) for fixed- or short-shift staff; manager can change them for a particular week |
@@ -71,9 +72,10 @@
 |---|---|
 | AREA-01 | Areas: **Restaurant, Bar, Management**; Admin can add/rename/retire. |
 | AREA-02 | Each staff member has a **home team** (Restaurant or Bar) and one or more **approved areas**. Default: Permanent Team and Casuals → Restaurant; Members Bar → Bar; cross-trained staff get both. |
-| AREA-03 | Opening hours: **Mon–Sat 07:00–23:00; Sun 07:00–20:00**; Admin-configurable per area; closing is a hard finish for planning. |
+| AREA-03 | Opening hours (Bar and Restaurant the same): **Mon–Sat 07:00–23:00; Sun 07:00–20:00**; Admin-configurable per area; closing is a hard finish for planning. |
 | SHIFT-01 | **Standard shifts: exactly 8 hours** incl. 30-min paid break = 8 paid hours. Shift length is an Admin setting. |
-| SHIFT-02 | Standard start times on the hour: **Mon–Sat 07:00–15:00; Sun 07:00–12:00**. |
+| SHIFT-02 | Standard start times **on the hour or half hour**: **Mon–Sat 07:00–15:00; Sun 07:00–12:00** (latest start = closing − 8 h). The engine suggests on-the-hour starts; managers can move any shift to a half hour. |
+| SHIFT-07 | **Counting half hours for cover:** a person counts towards an hour only if they are in for the **whole** hour (e.g. starting 12:30 counts from 13:00; finishing 20:30 counts up to 20:00). Applies to set shifts too. |
 | SHIFT-03 | One shift, one area — no split shifts. |
 | SHIFT-04 | **Shift type per person** (Manager sets): **Standard**, **Fixed shifts** or **Short shifts**. |
 | SHIFT-05 | **Fixed-shift and short-shift staff** have a list of **set shifts** (weekday, start, end, area), any length (short shifts 3–4 h). These are the **only** shifts they work. A manager can change them for one particular week. |
@@ -113,7 +115,7 @@
 
 | ID | Requirement |
 |---|---|
-| COV-01 | **Demand grid:** people needed per opening hour, per area, per weekday; + / − entry; copy day to other days. |
+| COV-01 | **Demand grid:** people needed per opening hour, per area, per weekday; + / − entry; copy day to other days. **The manager/supervisor building the rota sets these numbers** from their own judgement; seeded numbers are examples only. |
 | COV-02 | Weekly default repeats; can be overridden for a specific week. |
 | COV-03 | Supervisors and staff count towards demand; **Managers do not**. |
 | COV-04 | At least **1 supervisor per department (Bar, Restaurant) per day**; more allowed. |
@@ -139,6 +141,8 @@
 | ROTA-05 | Manual add / move / unassign / change start; live rule warnings. |
 | ROTA-06 | **Managers row:** IN / OFF / HOLIDAY / timed shift per day (ROLE-07). |
 | ROTA-07 | Draft → Published; any Manager or Supervisor can publish. |
+| ROTA-08 | Rotas are normally built and published **2 weeks ahead** (sometimes 1). Managers can work on more than one future week at a time; "copy previous week" is available. |
+| ROTA-09 | Most staff are on **40 hours** or **0 hours**. Part-time contracted staff (e.g. 24 h = 3 days) can be given an extra day by hand when needed (shows as over contract / overtime). |
 
 ---
 
@@ -188,8 +192,8 @@ NFR-01 accessibility (screen readers, large text, contrast, 44×44 targets, neve
 |---|---|---|
 | 1 | Foundations | ✅ Done |
 | 3a | Coverage demand grid + engine + efficiency | ✅ Built (phone check pending) |
-| **2 (revised)** | Staff management, contracts (any hours), teams/areas, shift types, set shifts, usual patterns; connect set shifts to the engine | **Next** |
-| 2b | Import "mirror" test team (fictional names, real structure) | |
+| 2 (revised) | Staff management, contracts (any hours), teams/areas, shift types, set shifts, usual patterns; connect set shifts to the engine | ✅ Done (rest-rule bug fixed 9 Dec) |
+| **2b** | Import "mirror" test team (fictional names, real structure) | **Next** |
 | 3b | Auto-assign + rota grid by team + Managers row + hours checker + manual casual placement + publish | |
 | 4 | Staff Calendar, My Shifts, Next Shift | |
 | 5 | Availability, blocked dates, leave & allowance | |
@@ -204,4 +208,5 @@ NFR-01 accessibility (screen readers, large text, contrast, 44×44 targets, neve
 ## 21. Decisions log
 
 - 4 Dec: v1 confirmations accepted; coverage engine, 8-h shifts, three managers, supervisor rule (v1.1).
+- 9 Dec: Half-hour starts allowed (engine suggests whole hours); half hours count only for full hours covered; Bar and Restaurant both open 07:00; demand set by the rota builder; publish 2 weeks ahead (sometimes 1); team split Bar/Restaurant to be entered in the app by the user.
 - 8 Dec: Real rota reviewed. App standardises rather than copies it. Any contract hours (24/32/40 quick-picks). Fixed-shift and short-shift staff with set times. Teams: Restaurant (Permanent + Casual) and Bar. Managers 40-h contracts, shown IN/OFF/HOLIDAY/timed shift, never counted in cover. Availability deferred; casuals placed by hand. Events remain out but are a priority for later. Test data uses fictional names only.
