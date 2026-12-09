@@ -100,6 +100,52 @@ test("accepts the requested Standard 09:00 pattern and rejects 16:00 starts", ()
   );
 });
 
+test("accepts a Monday-to-Friday pattern starting at 07:00", () => {
+  const result = validateUsualPatternRows({
+    shiftType: "standard",
+    contractType: "contracted",
+    isManager: false,
+    approvedAreaIds: ["restaurant"],
+    openings,
+    rows: [1, 2, 3, 4, 5].map((weekday) => ({
+      weekday,
+      startTime: "07:00",
+      areaId: "restaurant",
+    })),
+  });
+  assert.equal(result, null);
+});
+
+test("accepts exactly 11 hours of rest from Monday to Tuesday", () => {
+  const result = validateUsualPatternRows({
+    shiftType: "standard",
+    contractType: "contracted",
+    isManager: false,
+    approvedAreaIds: ["restaurant"],
+    openings,
+    rows: [
+      { weekday: 1, startTime: "15:00", areaId: "restaurant" },
+      { weekday: 2, startTime: "10:00", areaId: "restaurant" },
+    ],
+  });
+  assert.equal(result, null);
+});
+
+test("rejects only 10 hours of rest from Monday to Tuesday", () => {
+  const result = validateUsualPatternRows({
+    shiftType: "standard",
+    contractType: "contracted",
+    isManager: false,
+    approvedAreaIds: ["restaurant"],
+    openings,
+    rows: [
+      { weekday: 1, startTime: "15:00", areaId: "restaurant" },
+      { weekday: 2, startTime: "09:00", areaId: "restaurant" },
+    ],
+  });
+  assert.match(result ?? "", /11 hours/);
+});
+
 test("rejects a sixth pattern day and less than 11 hours of rest", () => {
   const base = {
     shiftType: "standard" as const,

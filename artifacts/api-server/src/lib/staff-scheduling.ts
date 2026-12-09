@@ -151,8 +151,7 @@ export function validateUsualPatternRows(input: {
     const next = rows.find((row) => row.weekday === nextDay);
     if (!current || !next) continue;
     const currentEnd = (clockMinutes(current.startTime) ?? 0) + 480;
-    const nextStart =
-      (clockMinutes(next.startTime) ?? 0) + (weekday === 7 ? 1440 : 0);
+    const nextStart = (clockMinutes(next.startTime) ?? 0) + 1440;
     if (nextStart - currentEnd < 660) {
       return "Consecutive work days must have at least 11 hours of rest.";
     }
