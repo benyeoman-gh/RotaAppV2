@@ -3,6 +3,7 @@ import { Pressable, Text, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getGetCoverageWeekQueryKey,
+  useBuildCoverageWeek,
   useAddManualCoverageSlot,
   useDeleteCoverageSlot,
   useGenerateCoverageWeek,
@@ -20,6 +21,7 @@ import {
 } from "@/components/Ui";
 import { useColors } from "@/hooks/useColors";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
+import RotaWeekReview from "@/components/rota/RotaWeekReview";
 
 const DAYS = [
   "Monday",
@@ -36,6 +38,12 @@ function mondayForToday(): string {
   const day = date.getDay() || 7;
   date.setDate(date.getDate() - day + 1);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function shiftWeek(dateOnly: string, days: number): string {
+  const date = new Date(`${dateOnly}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
 function isMondayDate(value: string): boolean {
@@ -56,14 +64,17 @@ function Selector({
   label,
   active,
   onPress,
+  testID,
 }: {
   label: string;
   active: boolean;
   onPress: () => void;
+  testID?: string;
 }) {
   const c = useColors();
   return (
     <Pressable
+      testID={testID}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
@@ -169,6 +180,7 @@ export default function CoverageWeekResults({
     query: { enabled: validWeek },
   });
   const settingsQuery = useGetSettings();
+  const build = useBuildCoverageWeek();
   const generate = useGenerateCoverageWeek();
   const addSlot = useAddManualCoverageSlot();
   const updateSlot = useUpdateCoverageSlot();
@@ -191,6 +203,12 @@ export default function CoverageWeekResults({
   const isPublished = week?.status === "published";
   const isEditable = Boolean(week?.generated) && !isPublished;
   const key = getGetCoverageWeekQueryKey(weekStartDate);
+  const currentMonday = mondayForToday();
+  const weekOptions = [
+    { label: "This week", date: currentMonday },
+    { label: "Next week", date: shiftWeek(currentMonday, 7) },
+    { label: "In two weeks", date: shiftWeek(currentMonday, 14) },
+  ];
 
   const storeWeek = (data: typeof query.data) => {
     if (data) queryClient.setQueryData(key, data);
@@ -203,6 +221,16 @@ export default function CoverageWeekResults({
       storeWeek(await generate.mutateAsync({ weekStartDate }));
     } catch {
       setNotice("Coverage could not be calculated. Check the opening hours and try again.");
+    }
+  };
+
+  const buildDraft = async () => {
+    if (!validWeek || !week?.generated) return;
+    setNotice("");
+    try {
+      storeWeek(await build.mutateAsync({ weekStartDate }));
+    } catch {
+      setNotice("The draft rota could not be built. Check the week and try again.");
     }
   };
 
@@ -263,15 +291,32 @@ export default function CoverageWeekResults({
   return (
     <KeyboardAwareScrollViewCompat contentContainerStyle={{ paddingBottom: 120 }}>
       <Heading
-        eyebrow="Rota · Phase 3A"
+        eyebrow="Rota · Phase 3B-1"
         title="Weekly coverage"
-        subtitle="Calculate draft shift slots and compare them with demand."
+        subtitle="Calculate coverage, build a draft rota, and review weekly hours."
       />
       <View style={{ marginHorizontal: 18, marginBottom: 12 }}>
         <Action label="Back to Rota" onPress={onBack} secondary />
       </View>
 
       <Panel>
+        <Text style={{ color: c.foreground, fontSize: 15, fontWeight: "700", marginBottom: 9 }}>
+          Choose a week
+        </Text>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 }}>
+          {weekOptions.map((option, index) => (
+            <Selector
+              key={option.date}
+              label={`${option.label} · ${option.date.slice(5)}`}
+              active={weekStartDate === option.date}
+              testID={`coverage-week-${index}`}
+              onPress={() => {
+                setWeekStartDate(option.date);
+                setNotice("");
+              }}
+            />
+          ))}
+        </View>
         <Field
           label="Week starts Monday"
           value={weekStartDate}
@@ -291,7 +336,27 @@ export default function CoverageWeekResults({
           label={generate.isPending ? "Calculating…" : "Calculate coverage"}
           onPress={() => void calculate()}
           disabled={!validWeek || generate.isPending || isPublished}
+          testID="calculate-coverage"
         />
+        {week?.generated ? (
+          <Action
+            label={
+              build.isPending
+                ? "Building rota…"
+                : week.rotaReview
+                  ? "Rebuild draft rota"
+                  : "Build rota"
+            }
+            onPress={() => void buildDraft()}
+            disabled={!validWeek || build.isPending || generate.isPending || isPublished}
+            testID="build-rota"
+          />
+        ) : null}
+        {week?.rotaReview ? (
+          <Text style={{ color: c.primary, fontSize: 13, lineHeight: 19, marginTop: 8 }}>
+            Draft rota built. Rebuilding keeps set-shift ownership and manual slots.
+          </Text>
+        ) : null}
         {isPublished ? (
           <Text style={{ color: c.mutedForeground, fontSize: 13, lineHeight: 19, marginTop: 8 }}>
             This week is published and cannot be changed.
@@ -337,6 +402,8 @@ export default function CoverageWeekResults({
             </View>
             <StartCounts rows={week.summary.startsByTime} />
           </Panel>
+
+          <RotaWeekReview week={week} />
 
           <Panel>
             <Text style={{ color: c.foreground, fontSize: 15, fontWeight: "700", marginBottom: 10 }}>

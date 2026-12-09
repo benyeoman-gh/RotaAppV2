@@ -42,3 +42,11 @@
 - Seed the 42 fictional CSV records only in development. Validate every usual pattern and set shift against the configured opening hours before changing staff records; fail the seed with the person, field, and validator reason if any schedule is invalid.
 - Keep the existing Administrator account unchanged and out of the Team member listing. Replace imported staff roles, contact/employment details, area approvals, usual patterns, and set shifts from the CSV; deactivate other old test accounts and revoke their sessions.
 - Regenerate the next Monday-start draft coverage week after import so Fixed and Short shifts appear as existing custom cover. Do not alter a published week.
+
+## Phase 3B-1 draft assignment
+
+- Build assignments in policy order: Fixed/Short owners; one Supervisor per open area/day; closest usual-pattern matches; contract top-ups on the busiest unfilled slots; then contract-surplus shifts in the busiest open hours.
+- Managers and Casuals are excluded. Fixed/Short staff work only their own set shifts. Standard assignments require an approved area, no more than one shift per day or five working days, at least 11 hours’ actual rest in `Europe/London`, and no more than 40 planned hours.
+- Keep `shift_slots.reason` for the set-shift link and store the displayed assignment label separately. Generated surplus uses source `surplus`.
+- A draft build resets and recreates only auto-generated assignments and surplus shifts, preserves set-shift ownership and manual slots, rejects published weeks, and writes an activity-log entry.
+- Neighboring-week assigned shifts are passed to the pure assignment engine as commitments. Recalculating coverage clears the built marker and generated surplus before a new draft build.

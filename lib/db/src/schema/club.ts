@@ -119,6 +119,9 @@ export const rotaWeeksTable = pgTable(
       .notNull()
       .unique(),
     status: varchar("status", { length: 16 }).notNull().default("draft"),
+    assignmentBuiltAt: timestamp("assignment_built_at", {
+      withTimezone: true,
+    }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -153,6 +156,7 @@ export const shiftSlotsTable = pgTable(
     ),
     status: varchar("status", { length: 16 }).notNull().default("unfilled"),
     reason: varchar("reason", { length: 500 }),
+    assignmentReason: varchar("assignment_reason", { length: 40 }),
   },
   (table) => [
     index("shift_slots_week_date_area_idx").on(
@@ -162,7 +166,7 @@ export const shiftSlotsTable = pgTable(
     ),
     check(
       "shift_slots_source_check",
-      sql`${table.source} IN ('engine', 'manual', 'custom')`,
+      sql`${table.source} IN ('engine', 'manual', 'custom', 'surplus')`,
     ),
     check(
       "shift_slots_status_check",

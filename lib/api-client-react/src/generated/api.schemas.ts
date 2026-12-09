@@ -475,6 +475,7 @@ export const CoverageSlotSource = {
   engine: 'engine',
   manual: 'manual',
   custom: 'custom',
+  surplus: 'surplus',
 } as const;
 
 export type CoverageSlotStatus = typeof CoverageSlotStatus[keyof typeof CoverageSlotStatus];
@@ -484,6 +485,34 @@ export const CoverageSlotStatus = {
   unfilled: 'unfilled',
   assigned: 'assigned',
   published: 'published',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CoverageSlotTeamGroup = typeof CoverageSlotTeamGroup[keyof typeof CoverageSlotTeamGroup] | null;
+
+
+export const CoverageSlotTeamGroup = {
+  supervisors: 'supervisors',
+  restaurant_permanent: 'restaurant_permanent',
+  restaurant_casual: 'restaurant_casual',
+  bar: 'bar',
+  other: 'other',
+} as const;
+
+/**
+ * @nullable
+ */
+export type CoverageSlotAssignmentReason = typeof CoverageSlotAssignmentReason[keyof typeof CoverageSlotAssignmentReason] | null;
+
+
+export const CoverageSlotAssignmentReason = {
+  set_shift: 'set_shift',
+  supervisor_cover: 'supervisor_cover',
+  usual_pattern: 'usual_pattern',
+  contract_top_up: 'contract_top_up',
+  surplus_contract: 'surplus_contract',
 } as const;
 
 export interface CoverageSlot {
@@ -497,6 +526,14 @@ export interface CoverageSlot {
   status: CoverageSlotStatus;
   /** @nullable */
   reason: string | null;
+  /** @nullable */
+  assignedUserId: string | null;
+  /** @nullable */
+  assignedUserName: string | null;
+  /** @nullable */
+  teamGroup: CoverageSlotTeamGroup;
+  /** @nullable */
+  assignmentReason: CoverageSlotAssignmentReason;
 }
 
 export type CoverageHourStatus = typeof CoverageHourStatus[keyof typeof CoverageHourStatus];
@@ -561,6 +598,57 @@ export const CoverageWeekStatus = {
   published: 'published',
 } as const;
 
+export type RotaStaffHoursTeamGroup = typeof RotaStaffHoursTeamGroup[keyof typeof RotaStaffHoursTeamGroup];
+
+
+export const RotaStaffHoursTeamGroup = {
+  supervisors: 'supervisors',
+  restaurant_permanent: 'restaurant_permanent',
+  restaurant_casual: 'restaurant_casual',
+  bar: 'bar',
+  other: 'other',
+} as const;
+
+export type RotaStaffHoursStatus = typeof RotaStaffHoursStatus[keyof typeof RotaStaffHoursStatus];
+
+
+export const RotaStaffHoursStatus = {
+  short: 'short',
+  on_target: 'on_target',
+  over: 'over',
+} as const;
+
+export interface RotaStaffHours {
+  userId: string;
+  fullName: string;
+  teamGroup: RotaStaffHoursTeamGroup;
+  /** @minimum 0 */
+  contractedHours: number;
+  /** @minimum 0 */
+  plannedHours: number;
+  status: RotaStaffHoursStatus;
+}
+
+export interface SupervisorGap {
+  date: DateOnly;
+  /**
+     * @minimum 1
+     * @maximum 7
+     */
+  weekday: number;
+  areaId: string;
+  areaName: string;
+}
+
+export interface RotaReview {
+  staffHours: RotaStaffHours[];
+  supervisorGaps: SupervisorGap[];
+  /** @minimum 0 */
+  unfilledCount: number;
+  /** @minimum 0 */
+  surplusCount: number;
+}
+
 export interface CoverageWeek {
   /** @nullable */
   weekId: string | null;
@@ -570,6 +658,7 @@ export interface CoverageWeek {
   generated: boolean;
   areas: CoverageAreaWeek[];
   summary: CoverageSummary;
+  rotaReview: RotaReview | null;
 }
 
 export interface ManualCoverageSlotInput {

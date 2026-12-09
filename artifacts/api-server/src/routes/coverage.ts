@@ -2,6 +2,7 @@ import { Router, type IRouter, type Response } from "express";
 import {
   AddManualCoverageSlotBody,
   AddManualCoverageSlotResponse,
+  BuildCoverageWeekResponse,
   CopyCoverageDemandBody,
   CopyCoverageDemandResponse,
   DeleteCoverageSlotResponse,
@@ -18,7 +19,8 @@ import {
   CoverageDataError,
   coverageData,
 } from "../lib/coverage-data";
-import { requirePermission } from "../middlewares/auth";
+import { logger } from "../lib/logger";
+import { getAuthContext, requirePermission } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
@@ -27,7 +29,7 @@ function sendError(res: Response, error: unknown) {
     res.status(error.status).json({ error: error.message });
     return;
   }
-  console.error("Coverage request failed", error);
+  logger.error({ err: error }, "Coverage request failed");
   res.status(500).json({ error: "Coverage operation failed." });
 }
 
@@ -141,6 +143,27 @@ router.post(
         String(req.params.weekStartDate),
       );
       res.json(GenerateCoverageWeekResponse.parse(result));
+    } catch (error) {
+      sendError(res, error);
+    }
+  },
+);
+
+router.post(
+  "/coverage/weeks/:weekStartDate/build",
+  requirePermission("build_rota"),
+  async (_req, res): Promise<void> => {
+    const actor = getAuthContext(res);
+    if (!actor) {
+      res.status(401).json({ error: "Authentication required" });
+      return;
+    }
+    try {
+      const result = await coverageData.buildRota(
+        String(_req.params.weekStartDate),
+        actor.id,
+      );
+      res.json(BuildCoverageWeekResponse.parse(result));
     } catch (error) {
       sendError(res, error);
     }

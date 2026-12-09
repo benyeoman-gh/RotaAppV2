@@ -156,3 +156,18 @@ All accounts use `RotaTest!2026`. These are fictional seed accounts for the deve
 - [x] Confirm the Short-shift profile has Sun 12:00–16:00.
 - [x] Recalculate next week’s draft coverage and verify all fixed/short set shifts appear as custom cover.
 - [x] Run the API tests and type checks.
+
+## Phase 3B-1 — Auto-assignment and rota review
+
+- [x] Push assignment labels, generated-surplus support, and the draft-build marker to the development database.
+- [x] Generate and build the next Monday-start draft week (`2026-12-14`) with a Manager account.
+- [x] Build the same draft again and confirm assigned slot identities and labels remain stable.
+- [x] Build with a Supervisor account; confirm Staff receives 403 and an ungenerated week returns 404.
+- [x] Confirm the team still contains 42 people in Managers (3), Supervisors (7), Restaurant – Permanent (15), Restaurant – Casual (6), and Bar (11).
+- [x] Confirm all 12 Fixed/Short set-shift slots remain assigned to their owners and keep the original set-shift reason.
+- [x] Confirm no Manager or Casual is auto-assigned; no person exceeds 40 hours or five work days; every open area/day has Supervisor cover.
+- [x] Confirm preserved manual assignments count toward a person’s rest and weekly-hour limits.
+- [x] Development acceptance for 2026-12-14: 136 assigned slots, 12/12 set-shift owners, 1 Short / 30 On target / 1 Over, 31 unfilled, 0 surplus, and 0 supervisor gaps; rebuilding stayed stable.
+- [x] Run assignment-engine tests for order, area approvals, ownership, daily and weekly limits, rest on both week boundaries, and the UK spring clock change.
+- [x] Run all 29 API tests and the full workspace typecheck.
+- [ ] Inspect the signed-in rota grid, hours panel, accessible colour legend, and larger text in Expo Go.

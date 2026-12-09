@@ -21,9 +21,9 @@ export function Panel({ children, style }: { children: ReactNode; style?: object
   return <View style={[s.panel, { backgroundColor: c.card, borderColor: c.border }, style]}>{children}</View>;
 }
 
-export function Action({ label, onPress, secondary = false, disabled = false }: { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean }) {
+export function Action({ label, onPress, secondary = false, disabled = false, testID }: { label: string; onPress: () => void; secondary?: boolean; disabled?: boolean; testID?: string }) {
   const c = useColors();
-  return <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={({ pressed }) => [s.action, { backgroundColor: secondary ? c.secondary : c.primary, opacity: disabled ? 0.55 : pressed ? 0.78 : 1 }]}>
+  return <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} disabled={disabled} style={({ pressed }) => [s.action, { backgroundColor: secondary ? c.secondary : c.primary, opacity: disabled ? 0.55 : pressed ? 0.78 : 1 }]}>
     {disabled && <ActivityIndicator color={c.primaryForeground} size="small" />}
     <Text style={[s.actionText, { color: secondary ? c.secondaryForeground : c.primaryForeground }]}>{label}</Text>
   </Pressable>;

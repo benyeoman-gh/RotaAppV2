@@ -13,6 +13,12 @@
 - Scope: Bar and Restaurant hourly demand, week overrides, coverage calculation, draft shift slots, and coverage results.
 - Explicitly excludes staff assignments, publishing, leave, patterns, availability, blocked days, and later-phase workflows.
 
+## Phase 3B-1 — Auto-assignment and rota review
+
+- Status: implementation complete; the 42-person development API acceptance passed. Signed-in mobile-screen acceptance remains pending.
+- Scope: draft-only assignment of contracted Standard staff and set-shift owners; week grid by team; contracted-hours checks; supervisor warnings; labelled surplus shifts.
+- Managers and Casuals are not auto-assigned. Manual placement, publishing, and later Phase 3 work remain out of scope.
+
 ## Phases 2–12
 
 Phase 2 and Phase 3A are now scoped by their separate briefs. Keep other phases and any additional Phase 3 work not started until their requirements are supplied.
@@ -21,7 +27,8 @@ Phase 2 and Phase 3A are now scoped by their separate briefs. Keep other phases 
 | --- | --- | --- |
 | 2 | Implementation complete; signed-in Expo acceptance pending | Staff contracts, teams, set shifts, usual patterns, account creation/deactivation, and set-shift coverage |
 | 2b | Import and API verification complete; signed-in Expo acceptance pending | Re-runnable CSV seed for 42 fictional staff, with validated schedules and next-week custom coverage |
-| 3 | Phase 3A complete | Coverage demand and draft coverage tools; remaining Phase 3 scope not provided |
+| 3 | Phase 3A and Phase 3B-1 implemented | Coverage demand, draft assignments, team grid, and hours/supervisor checks; later Phase 3 scope not started |
+| 3B-1 | Implemented; signed-in mobile acceptance pending | Auto-assign contracted staff to draft slots and review weekly cover |
 | 4 | Not started | Not provided in supplied plan |
 | 5 | Not started | Not provided in supplied plan |
 | 6 | Not started | Not provided in supplied plan |

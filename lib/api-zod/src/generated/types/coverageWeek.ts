@@ -9,6 +9,7 @@ import type { CoverageAreaWeek } from './coverageAreaWeek';
 import type { CoverageSummary } from './coverageSummary';
 import type { CoverageWeekStatus } from './coverageWeekStatus';
 import type { DateOnly } from './dateOnly';
+import type { RotaReview } from './rotaReview';
 
 export interface CoverageWeek {
   /** @nullable */
@@ -19,4 +20,5 @@ export interface CoverageWeek {
   generated: boolean;
   areas: CoverageAreaWeek[];
   summary: CoverageSummary;
+  rotaReview: RotaReview | null;
 }

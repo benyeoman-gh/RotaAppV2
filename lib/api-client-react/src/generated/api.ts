@@ -3089,6 +3089,80 @@ export const useGenerateCoverageWeek = <TError = ErrorType<ErrorResponse>,
       return useMutation(getGenerateCoverageWeekMutationOptions(options), queryClient);
     }
 
+export const getBuildCoverageWeekUrl = (weekStartDate: DateOnly,) => {
+
+
+
+
+  return `/api/coverage/weeks/${weekStartDate}/build`
+}
+
+/**
+ * @summary Assign eligible contracted staff to a draft coverage week
+ */
+export const buildCoverageWeek = async (weekStartDate: DateOnly, options?: Parameters<typeof customFetch>[1]): Promise<CoverageWeek> => {
+
+  return customFetch<CoverageWeek>(getBuildCoverageWeekUrl(weekStartDate),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getBuildCoverageWeekMutationKey = () => ['buildCoverageWeek'] as const;
+
+export const getBuildCoverageWeekMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buildCoverageWeek>>, TError,BuildCoverageWeekMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof buildCoverageWeek>>, TError,BuildCoverageWeekMutationVariables, TContext> => {
+
+const mutationKey = getBuildCoverageWeekMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof buildCoverageWeek>>, BuildCoverageWeekMutationVariables> = (props) => {
+          const {weekStartDate} = props ?? {};
+
+          return  buildCoverageWeek(weekStartDate,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BuildCoverageWeekMutationResult = NonNullable<Awaited<ReturnType<typeof buildCoverageWeek>>>
+
+    export type BuildCoverageWeekMutationError = ErrorType<ErrorResponse>
+    export type BuildCoverageWeekMutationVariables = {weekStartDate: DateOnly}
+
+    /**
+ * @summary Assign eligible contracted staff to a draft coverage week
+ */
+export const useBuildCoverageWeek = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buildCoverageWeek>>, TError,BuildCoverageWeekMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof buildCoverageWeek>>,
+        TError,
+        BuildCoverageWeekMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBuildCoverageWeekMutationOptions(options), queryClient);
+    }
+
 export const getAddManualCoverageSlotUrl = (weekStartDate: DateOnly,) => {
 
 

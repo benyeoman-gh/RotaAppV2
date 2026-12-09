@@ -5,8 +5,10 @@
  * Phase 1 foundations API for Rota app V2
  * OpenAPI spec version: 0.1.0
  */
+import type { CoverageSlotAssignmentReason } from './coverageSlotAssignmentReason';
 import type { CoverageSlotSource } from './coverageSlotSource';
 import type { CoverageSlotStatus } from './coverageSlotStatus';
+import type { CoverageSlotTeamGroup } from './coverageSlotTeamGroup';
 import type { DateOnly } from './dateOnly';
 
 export interface CoverageSlot {
@@ -20,4 +22,12 @@ export interface CoverageSlot {
   status: CoverageSlotStatus;
   /** @nullable */
   reason: string | null;
+  /** @nullable */
+  assignedUserId: string | null;
+  /** @nullable */
+  assignedUserName: string | null;
+  /** @nullable */
+  teamGroup: CoverageSlotTeamGroup;
+  /** @nullable */
+  assignmentReason: CoverageSlotAssignmentReason;
 }

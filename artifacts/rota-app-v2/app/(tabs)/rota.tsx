@@ -25,7 +25,7 @@ export default function RotaScreen() {
           <Heading
             eyebrow="Phyllis Court Club"
             title="Rota"
-            subtitle="Phase 3A coverage planning tools."
+            subtitle="Draft rota building and weekly cover review."
           />
           {canManageContracts && (
             <View style={{ marginHorizontal: 18 }}>

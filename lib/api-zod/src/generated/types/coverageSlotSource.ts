@@ -13,4 +13,5 @@ export const CoverageSlotSource = {
   engine: 'engine',
   manual: 'manual',
   custom: 'custom',
+  surplus: 'surplus',
 } as const;

@@ -3,12 +3,14 @@ import {
   eq,
   gte,
   inArray,
+  isNotNull,
   like,
   lt,
   sql,
 } from "drizzle-orm";
 import {
   areasTable,
+  activityLogTable,
   coverageDemandDefaultTable,
   coverageDemandOverrideTable,
   db,
@@ -18,8 +20,10 @@ import {
   setShiftsTable,
   settingsTable,
   shiftSlotsTable,
+  staffAreaApprovalsTable,
   staffProfilesTable,
   userRolesTable,
+  usualPatternsTable,
   usersTable,
 } from "@workspace/db";
 import {
@@ -28,6 +32,12 @@ import {
   type CoverageHourResult,
   type HourlyDemand,
 } from "../engine/coverage";
+import {
+  assignRotaSlots,
+  type RotaAssignmentReason,
+  type RotaAssignmentSlot,
+  type RotaAssignmentStaff,
+} from "../engine/rota-assignment";
 
 const COVERAGE_AREA_IDS = ["area-bar", "area-restaurant"] as const;
 const DAY_NAMES = [
@@ -62,9 +72,44 @@ type SlotView = {
   date: string;
   startTime: string;
   endTime: string;
-  source: "engine" | "manual" | "custom";
+  source: "engine" | "manual" | "custom" | "surplus";
   status: "unfilled" | "assigned" | "published";
   reason: string | null;
+  assignedUserId: string | null;
+  assignedUserName: string | null;
+  teamGroup: TeamGroup | null;
+  assignmentReason: RotaAssignmentReason | null;
+};
+
+type TeamGroup =
+  | "supervisors"
+  | "restaurant_permanent"
+  | "restaurant_casual"
+  | "bar"
+  | "other";
+
+type RotaStaff = RotaAssignmentStaff & {
+  teamGroup: TeamGroup;
+  homeAreaId: string | null;
+};
+
+type RotaReview = {
+  staffHours: Array<{
+    userId: string;
+    fullName: string;
+    teamGroup: TeamGroup;
+    contractedHours: number;
+    plannedHours: number;
+    status: "short" | "on_target" | "over";
+  }>;
+  supervisorGaps: Array<{
+    date: string;
+    weekday: number;
+    areaId: string;
+    areaName: string;
+  }>;
+  unfilledCount: number;
+  surplusCount: number;
 };
 
 export class CoverageDataError extends Error {
@@ -525,6 +570,7 @@ function daySlotsFor(
   areaId: string,
   date: string,
   areaName: string,
+  staffById: Map<string, RotaStaff>,
 ): SlotView[] {
   return slots
     .filter((slot) => slot.areaId === areaId && slot.date === date)
@@ -538,6 +584,14 @@ function daySlotsFor(
       source: slot.source as SlotView["source"],
       status: slot.status as SlotView["status"],
       reason: slot.reason,
+      assignedUserId: slot.assignedUserId,
+      assignedUserName: slot.assignedUserId
+        ? staffById.get(slot.assignedUserId)?.fullName ?? null
+        : null,
+      teamGroup: slot.assignedUserId
+        ? staffById.get(slot.assignedUserId)?.teamGroup ?? null
+        : null,
+      assignmentReason: slot.assignmentReason as RotaAssignmentReason | null,
     }))
     .sort((a, b) =>
       a.startTime === b.startTime
@@ -561,6 +615,203 @@ function hoursForDay(
   analysis: { hours: CoverageHourResult[] },
 ): CoverageHourResult[] {
   return analysis.hours;
+}
+
+async function loadRotaStaff(): Promise<RotaStaff[]> {
+  const [profiles, roles, approvals, patterns, setShifts] = await Promise.all([
+    db
+      .select({
+        userId: usersTable.id,
+        fullName: staffProfilesTable.fullName,
+        contractType: staffProfilesTable.contractType,
+        contractedHoursPerWeek: staffProfilesTable.contractedHoursPerWeek,
+        shiftType: staffProfilesTable.shiftType,
+        homeAreaId: staffProfilesTable.homeAreaId,
+      })
+      .from(usersTable)
+      .innerJoin(staffProfilesTable, eq(staffProfilesTable.userId, usersTable.id))
+      .where(eq(usersTable.active, true)),
+    db
+      .select({
+        userId: userRolesTable.userId,
+        roleName: rolesTable.name,
+      })
+      .from(userRolesTable)
+      .innerJoin(usersTable, eq(usersTable.id, userRolesTable.userId))
+      .innerJoin(rolesTable, eq(rolesTable.id, userRolesTable.roleId))
+      .where(eq(usersTable.active, true)),
+    db
+      .select({
+        userId: staffAreaApprovalsTable.userId,
+        areaId: staffAreaApprovalsTable.areaId,
+      })
+      .from(staffAreaApprovalsTable)
+      .innerJoin(usersTable, eq(usersTable.id, staffAreaApprovalsTable.userId))
+      .where(eq(usersTable.active, true)),
+    db
+      .select({
+        userId: usualPatternsTable.userId,
+        weekday: usualPatternsTable.weekday,
+        startTime: usualPatternsTable.startTime,
+        areaId: usualPatternsTable.areaId,
+      })
+      .from(usualPatternsTable)
+      .innerJoin(usersTable, eq(usersTable.id, usualPatternsTable.userId))
+      .where(eq(usersTable.active, true)),
+    db
+      .select({
+        userId: setShiftsTable.userId,
+        id: setShiftsTable.id,
+        weekday: setShiftsTable.weekday,
+        startTime: setShiftsTable.startTime,
+        endTime: setShiftsTable.endTime,
+        areaId: setShiftsTable.areaId,
+      })
+      .from(setShiftsTable)
+      .innerJoin(usersTable, eq(usersTable.id, setShiftsTable.userId))
+      .where(eq(usersTable.active, true)),
+  ]);
+  const rolesByUser = new Map<string, string[]>();
+  for (const row of roles) {
+    rolesByUser.set(row.userId, [
+      ...(rolesByUser.get(row.userId) ?? []),
+      row.roleName,
+    ]);
+  }
+  const approvalsByUser = new Map<string, string[]>();
+  for (const row of approvals) {
+    approvalsByUser.set(row.userId, [
+      ...(approvalsByUser.get(row.userId) ?? []),
+      row.areaId,
+    ]);
+  }
+  const patternsByUser = new Map<
+    string,
+    RotaAssignmentStaff["usualPatterns"]
+  >();
+  for (const row of patterns) {
+    patternsByUser.set(row.userId, [
+      ...(patternsByUser.get(row.userId) ?? []),
+      { weekday: row.weekday, startTime: row.startTime, areaId: row.areaId },
+    ]);
+  }
+  const setShiftsByUser = new Map<
+    string,
+    RotaAssignmentStaff["setShifts"]
+  >();
+  for (const row of setShifts) {
+    setShiftsByUser.set(row.userId, [
+      ...(setShiftsByUser.get(row.userId) ?? []),
+      {
+        id: row.id,
+        weekday: row.weekday,
+        startTime: row.startTime,
+        endTime: row.endTime,
+        areaId: row.areaId,
+      },
+    ]);
+  }
+
+  return profiles.map((profile) => {
+    const staffRoles = rolesByUser.get(profile.userId) ?? [];
+    const teamGroup: TeamGroup = staffRoles.includes("Supervisor")
+      ? "supervisors"
+      : profile.homeAreaId === "area-restaurant"
+        ? profile.contractType === "casual"
+          ? "restaurant_casual"
+          : "restaurant_permanent"
+        : profile.homeAreaId === "area-bar"
+          ? "bar"
+          : "other";
+    return {
+      userId: profile.userId,
+      fullName: profile.fullName,
+      roles: staffRoles,
+      contractType: profile.contractType as RotaAssignmentStaff["contractType"],
+      contractedHoursPerWeek: profile.contractedHoursPerWeek,
+      shiftType: profile.shiftType as RotaAssignmentStaff["shiftType"],
+      approvedAreaIds: approvalsByUser.get(profile.userId) ?? [],
+      usualPatterns: patternsByUser.get(profile.userId) ?? [],
+      setShifts: setShiftsByUser.get(profile.userId) ?? [],
+      teamGroup,
+      homeAreaId: profile.homeAreaId,
+    };
+  });
+}
+
+function createRotaReview(
+  staff: RotaStaff[],
+  areas: Array<{
+    areaId: string;
+    areaName: string;
+    days: Array<{ date: string; weekday: number; closed: boolean }>;
+  }>,
+  slots: SlotView[],
+): RotaReview {
+  const activeStaff = staff.filter(
+    (person) =>
+      person.contractType === "contracted" &&
+      !person.roles.includes("Manager"),
+  );
+  const hoursByUser = new Map<string, number>();
+  for (const slot of slots) {
+    if (slot.assignedUserId) {
+      hoursByUser.set(
+        slot.assignedUserId,
+        (hoursByUser.get(slot.assignedUserId) ?? 0) +
+          durationHours(slot.startTime, slot.endTime),
+      );
+    }
+  }
+  const staffHours = activeStaff.map((person) => {
+    const contractedHours = person.contractedHoursPerWeek ?? 0;
+    const plannedHours = hoursByUser.get(person.userId) ?? 0;
+    return {
+      userId: person.userId,
+      fullName: person.fullName,
+      teamGroup: person.teamGroup,
+      contractedHours,
+      plannedHours,
+      status:
+        plannedHours < contractedHours - 0.01
+          ? "short" as const
+          : plannedHours > contractedHours + 0.01
+            ? "over" as const
+            : "on_target" as const,
+    };
+  });
+  const supervisorGaps = areas.flatMap((area) =>
+    area.days.flatMap((day) => {
+      if (day.closed) return [];
+      const hasSupervisor = slots.some((slot) => {
+        if (
+          slot.areaId !== area.areaId ||
+          slot.date !== day.date ||
+          !slot.assignedUserId
+        ) {
+          return false;
+        }
+        return (
+          staff.find((person) => person.userId === slot.assignedUserId)?.roles
+            .includes("Supervisor") ?? false
+        );
+      });
+      return hasSupervisor
+        ? []
+        : [{
+            date: day.date,
+            weekday: day.weekday,
+            areaId: area.areaId,
+            areaName: area.areaName,
+          }];
+    }),
+  );
+  return {
+    staffHours,
+    supervisorGaps,
+    unfilledCount: slots.filter((slot) => !slot.assignedUserId).length,
+    surplusCount: slots.filter((slot) => slot.source === "surplus").length,
+  };
 }
 
 async function getCoverageWeek(weekStartDate: string) {
@@ -616,6 +867,11 @@ async function getCoverageWeek(weekStartDate: string) {
         .from(shiftSlotsTable)
         .where(eq(shiftSlotsTable.rotaWeekId, week.id))
     : [];
+  const staff =
+    week?.assignmentBuiltAt || slots.some((slot) => slot.assignedUserId)
+      ? await loadRotaStaff()
+      : [];
+  const staffById = new Map(staff.map((person) => [person.userId, person]));
   const openings = new Map(
     openingRows.map((row) => [`${row.areaId}:${row.weekday}`, row]),
   );
@@ -645,7 +901,13 @@ async function getCoverageWeek(weekStartDate: string) {
           500,
         );
       }
-      const daySlots = daySlotsFor(slots, area.id, date, area.name);
+      const daySlots = daySlotsFor(
+        slots,
+        area.id,
+        date,
+        area.name,
+        staffById,
+      );
       const demand = hourlyDemand(
         opening,
         defaultsByDay.get(`${area.id}:${weekday}`) ?? new Map(),
@@ -701,7 +963,213 @@ async function getCoverageWeek(weekStartDate: string) {
     generated: Boolean(week),
     areas: areaResults,
     summary: combineSummaries(areaResults.map((area) => area.summary)),
+    rotaReview:
+      week?.assignmentBuiltAt
+        ? createRotaReview(
+            staff,
+            areaResults.map((area) => ({
+              areaId: area.areaId,
+              areaName: area.areaName,
+              days: area.days,
+            })),
+            areaResults.flatMap((area) =>
+              area.days.flatMap((day) => day.slots),
+            ),
+          )
+        : null,
   };
+}
+
+async function buildRota(weekStartDate: string, actorId: string) {
+  assertMonday(weekStartDate);
+  const [week] = await db
+    .select()
+    .from(rotaWeeksTable)
+    .where(eq(rotaWeeksTable.weekStartDate, weekStartDate))
+    .limit(1);
+  if (!week) {
+    throw new CoverageDataError(
+      "Calculate coverage before building the rota.",
+      404,
+    );
+  }
+  if (week.status === "published") {
+    throw new CoverageDataError("Published weeks cannot be changed.", 409);
+  }
+  const coverage = await getCoverageWeek(weekStartDate);
+  if (!coverage.generated) {
+    throw new CoverageDataError(
+      "Calculate coverage before building the rota.",
+      404,
+    );
+  }
+
+  const [staff, shiftLengthHours, adjacentRows] = await Promise.all([
+    loadRotaStaff(),
+    getShiftLengthHours(),
+    db
+      .select({
+        userId: shiftSlotsTable.assignedUserId,
+        date: shiftSlotsTable.date,
+        startTime: shiftSlotsTable.startTime,
+        endTime: shiftSlotsTable.endTime,
+      })
+      .from(shiftSlotsTable)
+      .where(
+        and(
+          isNotNull(shiftSlotsTable.assignedUserId),
+          gte(shiftSlotsTable.date, nextDate(weekStartDate, -7)),
+          lt(shiftSlotsTable.date, nextDate(weekStartDate, 14)),
+        ),
+      ),
+  ]);
+  const weekEndDate = nextDate(weekStartDate, 7);
+  const neighboringCommitments = adjacentRows
+    .filter((row) => row.userId && (row.date < weekStartDate || row.date >= weekEndDate))
+    .map((row) => ({
+      userId: row.userId as string,
+      date: row.date,
+      startTime: row.startTime,
+      endTime: row.endTime,
+    }));
+  const assignmentInputSlots = coverage.areas.flatMap((area) =>
+    area.days.flatMap((day) =>
+      day.slots.map((slot) => ({
+        ...slot,
+        weekday: day.weekday,
+        source: slot.source as RotaAssignmentSlot["source"],
+      })),
+    ),
+  );
+  const assignmentResult = assignRotaSlots({
+    slots: assignmentInputSlots,
+    staff,
+    demand: coverage.areas.flatMap((area) =>
+      area.days.flatMap((day) =>
+        day.hours.map((hour) => ({
+          areaId: area.areaId,
+          date: day.date,
+          hour: hour.hour,
+          peopleNeeded: hour.demand,
+        })),
+      ),
+    ),
+    openings: coverage.areas.flatMap((area) =>
+      area.days.map((day) => ({
+        areaId: area.areaId,
+        areaName: area.areaName,
+        date: day.date,
+        weekday: day.weekday,
+        opensAt: day.opensAt,
+        closesAt: day.closesAt,
+        closed: day.closed,
+      })),
+    ),
+    neighboringCommitments,
+    standardShiftHours: shiftLengthHours,
+  });
+  const beforeSlots = assignmentInputSlots;
+  const beforeAssignedCount = beforeSlots.filter(
+    (slot) => slot.assignedUserId !== null,
+  ).length;
+  const beforeSurplusCount = beforeSlots.filter(
+    (slot) => slot.source === "surplus",
+  ).length;
+  const assignmentsByReason = assignmentResult.slots.reduce<
+    Record<string, number>
+  >((counts, slot) => {
+    if (slot.assignmentReason) {
+      counts[slot.assignmentReason] =
+        (counts[slot.assignmentReason] ?? 0) + 1;
+    }
+    return counts;
+  }, {});
+
+  await db.transaction(async (tx) => {
+    const [lockedWeek] = await tx
+      .select()
+      .from(rotaWeeksTable)
+      .where(eq(rotaWeeksTable.id, week.id))
+      .for("update")
+      .limit(1);
+    if (!lockedWeek) {
+      throw new CoverageDataError("Draft week not found.", 404);
+    }
+    if (lockedWeek.status === "published") {
+      throw new CoverageDataError("Published weeks cannot be changed.", 409);
+    }
+
+    await tx
+      .delete(shiftSlotsTable)
+      .where(
+        and(
+          eq(shiftSlotsTable.rotaWeekId, lockedWeek.id),
+          eq(shiftSlotsTable.source, "surplus"),
+        ),
+      );
+    for (const slot of assignmentResult.slots) {
+      if (slot.source === "manual") continue;
+      if (slot.source === "surplus") {
+        await tx.insert(shiftSlotsTable).values({
+          rotaWeekId: lockedWeek.id,
+          areaId: slot.areaId,
+          date: slot.date,
+          startTime: slot.startTime,
+          endTime: slot.endTime,
+          source: "surplus",
+          assignedUserId: slot.assignedUserId,
+          status: slot.assignedUserId ? "assigned" : "unfilled",
+          reason: null,
+          assignmentReason: slot.assignmentReason,
+        });
+        continue;
+      }
+      if (
+        slot.source !== "engine" &&
+        !(slot.source === "custom" && slot.reason?.startsWith("set_shift:"))
+      ) {
+        continue;
+      }
+      await tx
+        .update(shiftSlotsTable)
+        .set({
+          assignedUserId: slot.assignedUserId,
+          status: slot.assignedUserId ? "assigned" : "unfilled",
+          assignmentReason: slot.assignmentReason,
+        })
+        .where(
+          and(
+            eq(shiftSlotsTable.id, slot.id),
+            eq(shiftSlotsTable.rotaWeekId, lockedWeek.id),
+          ),
+        );
+    }
+
+    await tx.insert(activityLogTable).values({
+      actorId,
+      action: "rota.build",
+      recordType: "rota_week",
+      recordId: lockedWeek.id,
+      beforeDetails: {
+        assignedCount: beforeAssignedCount,
+        surplusCount: beforeSurplusCount,
+      },
+      afterDetails: {
+        assignedCount: assignmentResult.slots.filter(
+          (slot) => slot.assignedUserId !== null,
+        ).length,
+        unfilledCount: assignmentResult.unfilledCount,
+        surplusCount: assignmentResult.surplusCount,
+        assignmentsByReason,
+      },
+    });
+    await tx
+      .update(rotaWeeksTable)
+      .set({ assignmentBuiltAt: new Date() })
+      .where(eq(rotaWeeksTable.id, lockedWeek.id));
+  });
+
+  return getCoverageWeek(weekStartDate);
 }
 
 async function generateCoverageWeek(weekStartDate: string) {
@@ -900,11 +1368,23 @@ async function generateCoverageWeek(weekStartDate: string) {
       );
     }
     await tx
+      .update(rotaWeeksTable)
+      .set({ assignmentBuiltAt: null })
+      .where(eq(rotaWeeksTable.id, week.id));
+    await tx
       .delete(shiftSlotsTable)
       .where(
         and(
           eq(shiftSlotsTable.rotaWeekId, week.id),
           eq(shiftSlotsTable.source, "engine"),
+        ),
+      );
+    await tx
+      .delete(shiftSlotsTable)
+      .where(
+        and(
+          eq(shiftSlotsTable.rotaWeekId, week.id),
+          eq(shiftSlotsTable.source, "surplus"),
         ),
       );
     await tx
@@ -1063,6 +1543,7 @@ export const coverageData = {
   copyDemand,
   getCoverageWeek,
   generateCoverageWeek,
+  buildRota,
   addManualSlot,
   updateSlot,
   deleteSlot,

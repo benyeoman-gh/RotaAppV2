@@ -34,6 +34,10 @@ const colors = {
     input: '#b9c9c0',
     surfaceWarm: '#f1e9dc',
     highlight: '#84572f',
+    shiftEarly: '#3478b8',
+    shiftMid: '#3f875b',
+    shiftMiddle: '#a87614',
+    shiftLate: '#ad4f48',
   },
 
   // Border radius (in px). Sync from the sibling web artifact's --radius

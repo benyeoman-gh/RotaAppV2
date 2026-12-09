@@ -994,6 +994,50 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /coverage/weeks/{weekStartDate}/build:
+    post:
+      operationId: buildCoverageWeek
+      tags: [coverage]
+      summary: Assign eligible contracted staff to a draft coverage week
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: weekStartDate
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/DateOnly"
+      responses:
+        "200":
+          description: Built draft rota with assignments and review warnings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CoverageWeek"
+        "400":
+          description: Invalid week or assignment inputs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Permission denied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Calculate coverage before building the rota
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Published weeks cannot be changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /coverage/weeks/{weekStartDate}/slots:
     post:
       operationId: addManualCoverageSlot
@@ -1798,12 +1842,34 @@ components:
           type: string
         source:
           type: string
-          enum: [engine, manual, custom]
+          enum: [engine, manual, custom, surplus]
         status:
           type: string
           enum: [unfilled, assigned, published]
         reason:
           type: [string, "null"]
+        assignedUserId:
+          type: [string, "null"]
+        assignedUserName:
+          type: [string, "null"]
+        teamGroup:
+          type: [string, "null"]
+          enum:
+            - supervisors
+            - restaurant_permanent
+            - restaurant_casual
+            - bar
+            - other
+            - null
+        assignmentReason:
+          type: [string, "null"]
+          enum:
+            - set_shift
+            - supervisor_cover
+            - usual_pattern
+            - contract_top_up
+            - surplus_contract
+            - null
       required:
         - id
         - areaId
@@ -1814,6 +1880,10 @@ components:
         - source
         - status
         - reason
+        - assignedUserId
+        - assignedUserName
+        - teamGroup
+        - assignmentReason
     CoverageHour:
       type: object
       properties:
@@ -1901,7 +1971,74 @@ components:
             $ref: "#/components/schemas/CoverageAreaWeek"
         summary:
           $ref: "#/components/schemas/CoverageSummary"
-      required: [weekId, weekStartDate, status, generated, areas, summary]
+        rotaReview:
+          oneOf:
+            - $ref: "#/components/schemas/RotaReview"
+            - type: "null"
+      required: [weekId, weekStartDate, status, generated, areas, summary, rotaReview]
+    RotaReview:
+      type: object
+      properties:
+        staffHours:
+          type: array
+          items:
+            $ref: "#/components/schemas/RotaStaffHours"
+        supervisorGaps:
+          type: array
+          items:
+            $ref: "#/components/schemas/SupervisorGap"
+        unfilledCount:
+          type: integer
+          minimum: 0
+        surplusCount:
+          type: integer
+          minimum: 0
+      required: [staffHours, supervisorGaps, unfilledCount, surplusCount]
+    RotaStaffHours:
+      type: object
+      properties:
+        userId:
+          type: string
+        fullName:
+          type: string
+        teamGroup:
+          type: string
+          enum:
+            - supervisors
+            - restaurant_permanent
+            - restaurant_casual
+            - bar
+            - other
+        contractedHours:
+          type: number
+          minimum: 0
+        plannedHours:
+          type: number
+          minimum: 0
+        status:
+          type: string
+          enum: [short, on_target, over]
+      required:
+        - userId
+        - fullName
+        - teamGroup
+        - contractedHours
+        - plannedHours
+        - status
+    SupervisorGap:
+      type: object
+      properties:
+        date:
+          $ref: "#/components/schemas/DateOnly"
+        weekday:
+          type: integer
+          minimum: 1
+          maximum: 7
+        areaId:
+          type: string
+        areaName:
+          type: string
+      required: [date, weekday, areaId, areaName]
     ManualCoverageSlotInput:
       type: object
       properties:
